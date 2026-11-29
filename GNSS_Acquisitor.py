@@ -10,6 +10,8 @@
 
 from PyQt5 import Qt
 from gnuradio import qtgui
+from PyQt5 import QtCore
+from gnuradio import analog
 from gnuradio import blocks
 import pmt
 from gnuradio import gr
@@ -64,24 +66,28 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
+        self.sigma = sigma = 2085.4274
         self.samp_rate = samp_rate = 25e6
+        self.jam_db = jam_db = 10
         self.dopp_step = dopp_step = 500.0
         self.dopp_max = dopp_max = 5000.0
-        self.code_step = code_step = 1
 
         ##################################################
         # Blocks
         ##################################################
 
-        self.qtgui_number_sink_0_1_1 = qtgui.number_sink(
+        self._jam_db_range = qtgui.Range(0, 30, 1, 10, 200)
+        self._jam_db_win = qtgui.RangeWidget(self._jam_db_range, self.set_jam_db, "JSR ", "counter_slider", float, QtCore.Qt.Horizontal)
+        self.top_layout.addWidget(self._jam_db_win)
+        self.qtgui_number_sink_3 = qtgui.number_sink(
             gr.sizeof_float,
             0,
             qtgui.NUM_GRAPH_HORIZ,
             8,
             None # parent
         )
-        self.qtgui_number_sink_0_1_1.set_update_time(0.10)
-        self.qtgui_number_sink_0_1_1.set_title("")
+        self.qtgui_number_sink_3.set_update_time(0.10)
+        self.qtgui_number_sink_3.set_title("")
 
         labels = ["PRN 25", "PRN 26", "PRN 27", "PRN 28", "PRN 29",
             "PRN 30", "PRN 31", "PRN 32", '', '']
@@ -93,32 +99,32 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
             1, 1, 1, 1, 1]
 
         for i in range(8):
-            self.qtgui_number_sink_0_1_1.set_min(i, 0)
-            self.qtgui_number_sink_0_1_1.set_max(i, 30)
-            self.qtgui_number_sink_0_1_1.set_color(i, colors[i][0], colors[i][1])
+            self.qtgui_number_sink_3.set_min(i, 0)
+            self.qtgui_number_sink_3.set_max(i, 30)
+            self.qtgui_number_sink_3.set_color(i, colors[i][0], colors[i][1])
             if len(labels[i]) == 0:
-                self.qtgui_number_sink_0_1_1.set_label(i, "Data {0}".format(i))
+                self.qtgui_number_sink_3.set_label(i, "Data {0}".format(i))
             else:
-                self.qtgui_number_sink_0_1_1.set_label(i, labels[i])
-            self.qtgui_number_sink_0_1_1.set_unit(i, units[i])
-            self.qtgui_number_sink_0_1_1.set_factor(i, factor[i])
+                self.qtgui_number_sink_3.set_label(i, labels[i])
+            self.qtgui_number_sink_3.set_unit(i, units[i])
+            self.qtgui_number_sink_3.set_factor(i, factor[i])
 
-        self.qtgui_number_sink_0_1_1.enable_autoscale(False)
-        self._qtgui_number_sink_0_1_1_win = sip.wrapinstance(self.qtgui_number_sink_0_1_1.qwidget(), Qt.QWidget)
-        self.top_grid_layout.addWidget(self._qtgui_number_sink_0_1_1_win, 0, 3, 1, 1)
+        self.qtgui_number_sink_3.enable_autoscale(False)
+        self._qtgui_number_sink_3_win = sip.wrapinstance(self.qtgui_number_sink_3.qwidget(), Qt.QWidget)
+        self.top_grid_layout.addWidget(self._qtgui_number_sink_3_win, 0, 3, 1, 1)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(3, 4):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.qtgui_number_sink_0_1_0 = qtgui.number_sink(
+        self.qtgui_number_sink_2 = qtgui.number_sink(
             gr.sizeof_float,
             0,
             qtgui.NUM_GRAPH_HORIZ,
             8,
             None # parent
         )
-        self.qtgui_number_sink_0_1_0.set_update_time(0.10)
-        self.qtgui_number_sink_0_1_0.set_title("")
+        self.qtgui_number_sink_2.set_update_time(0.10)
+        self.qtgui_number_sink_2.set_title("")
 
         labels = ["PRN 17", "PRN 18", "PRN 19", "PRN 20", "PRN 21",
             "PRN 22", "PRN 23", "PRN 24", '', '']
@@ -130,32 +136,32 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
             1, 1, 1, 1, 1]
 
         for i in range(8):
-            self.qtgui_number_sink_0_1_0.set_min(i, 0)
-            self.qtgui_number_sink_0_1_0.set_max(i, 30)
-            self.qtgui_number_sink_0_1_0.set_color(i, colors[i][0], colors[i][1])
+            self.qtgui_number_sink_2.set_min(i, 0)
+            self.qtgui_number_sink_2.set_max(i, 30)
+            self.qtgui_number_sink_2.set_color(i, colors[i][0], colors[i][1])
             if len(labels[i]) == 0:
-                self.qtgui_number_sink_0_1_0.set_label(i, "Data {0}".format(i))
+                self.qtgui_number_sink_2.set_label(i, "Data {0}".format(i))
             else:
-                self.qtgui_number_sink_0_1_0.set_label(i, labels[i])
-            self.qtgui_number_sink_0_1_0.set_unit(i, units[i])
-            self.qtgui_number_sink_0_1_0.set_factor(i, factor[i])
+                self.qtgui_number_sink_2.set_label(i, labels[i])
+            self.qtgui_number_sink_2.set_unit(i, units[i])
+            self.qtgui_number_sink_2.set_factor(i, factor[i])
 
-        self.qtgui_number_sink_0_1_0.enable_autoscale(False)
-        self._qtgui_number_sink_0_1_0_win = sip.wrapinstance(self.qtgui_number_sink_0_1_0.qwidget(), Qt.QWidget)
-        self.top_grid_layout.addWidget(self._qtgui_number_sink_0_1_0_win, 0, 2, 1, 1)
+        self.qtgui_number_sink_2.enable_autoscale(False)
+        self._qtgui_number_sink_2_win = sip.wrapinstance(self.qtgui_number_sink_2.qwidget(), Qt.QWidget)
+        self.top_grid_layout.addWidget(self._qtgui_number_sink_2_win, 0, 2, 1, 1)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(2, 3):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.qtgui_number_sink_0_1 = qtgui.number_sink(
+        self.qtgui_number_sink_1 = qtgui.number_sink(
             gr.sizeof_float,
             0,
             qtgui.NUM_GRAPH_HORIZ,
             8,
             None # parent
         )
-        self.qtgui_number_sink_0_1.set_update_time(0.10)
-        self.qtgui_number_sink_0_1.set_title("")
+        self.qtgui_number_sink_1.set_update_time(0.10)
+        self.qtgui_number_sink_1.set_title("")
 
         labels = ["PRN 9", "PRN 10", "PRN 11", "PRN 12", "PRN 13",
             "PRN 14", "PRN 15", "PRN 16", '', '']
@@ -167,19 +173,19 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
             1, 1, 1, 1, 1]
 
         for i in range(8):
-            self.qtgui_number_sink_0_1.set_min(i, 0)
-            self.qtgui_number_sink_0_1.set_max(i, 30)
-            self.qtgui_number_sink_0_1.set_color(i, colors[i][0], colors[i][1])
+            self.qtgui_number_sink_1.set_min(i, 0)
+            self.qtgui_number_sink_1.set_max(i, 30)
+            self.qtgui_number_sink_1.set_color(i, colors[i][0], colors[i][1])
             if len(labels[i]) == 0:
-                self.qtgui_number_sink_0_1.set_label(i, "Data {0}".format(i))
+                self.qtgui_number_sink_1.set_label(i, "Data {0}".format(i))
             else:
-                self.qtgui_number_sink_0_1.set_label(i, labels[i])
-            self.qtgui_number_sink_0_1.set_unit(i, units[i])
-            self.qtgui_number_sink_0_1.set_factor(i, factor[i])
+                self.qtgui_number_sink_1.set_label(i, labels[i])
+            self.qtgui_number_sink_1.set_unit(i, units[i])
+            self.qtgui_number_sink_1.set_factor(i, factor[i])
 
-        self.qtgui_number_sink_0_1.enable_autoscale(False)
-        self._qtgui_number_sink_0_1_win = sip.wrapinstance(self.qtgui_number_sink_0_1.qwidget(), Qt.QWidget)
-        self.top_grid_layout.addWidget(self._qtgui_number_sink_0_1_win, 0, 1, 1, 1)
+        self.qtgui_number_sink_1.enable_autoscale(False)
+        self._qtgui_number_sink_1_win = sip.wrapinstance(self.qtgui_number_sink_1.qwidget(), Qt.QWidget)
+        self.top_grid_layout.addWidget(self._qtgui_number_sink_1_win, 0, 1, 1, 1)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(1, 2):
@@ -229,50 +235,54 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
         self.blocks_interleaved_short_to_complex_1 = blocks.interleaved_short_to_complex(False, False,1.0)
         self.blocks_file_source_0 = blocks.file_source(gr.sizeof_short*1, '/Users/adam/Studia/MGR/SEM2/TRPZ/PRO/Test/L1_10s_skipped1000ms.iq', True, 0, 0)
         self.blocks_file_source_0.set_begin_tag(pmt.PMT_NIL)
+        self.blocks_add_xx_0 = blocks.add_vcc(1)
+        self.analog_sig_source_x_0 = analog.sig_source_c(samp_rate, analog.GR_COS_WAVE, 200e3, (sigma*10**(jam_db/20)), 0, 0)
 
 
         ##################################################
         # Connections
         ##################################################
+        self.connect((self.analog_sig_source_x_0, 0), (self.blocks_add_xx_0, 1))
+        self.connect((self.blocks_add_xx_0, 0), (self.blocks_stream_to_vector_0, 0))
         self.connect((self.blocks_file_source_0, 0), (self.blocks_interleaved_short_to_complex_1, 0))
-        self.connect((self.blocks_interleaved_short_to_complex_1, 0), (self.blocks_stream_to_vector_0, 0))
+        self.connect((self.blocks_interleaved_short_to_complex_1, 0), (self.blocks_add_xx_0, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.epy_block_1, 0))
         self.connect((self.blocks_vector_to_streams_0, 0), (self.blocks_null_sink_0, 0))
-        self.connect((self.blocks_vector_to_streams_0, 1), (self.qtgui_number_sink_0, 0))
-        self.connect((self.blocks_vector_to_streams_0, 8), (self.qtgui_number_sink_0, 7))
         self.connect((self.blocks_vector_to_streams_0, 2), (self.qtgui_number_sink_0, 1))
+        self.connect((self.blocks_vector_to_streams_0, 1), (self.qtgui_number_sink_0, 0))
         self.connect((self.blocks_vector_to_streams_0, 3), (self.qtgui_number_sink_0, 2))
         self.connect((self.blocks_vector_to_streams_0, 4), (self.qtgui_number_sink_0, 3))
-        self.connect((self.blocks_vector_to_streams_0, 5), (self.qtgui_number_sink_0, 4))
         self.connect((self.blocks_vector_to_streams_0, 6), (self.qtgui_number_sink_0, 5))
+        self.connect((self.blocks_vector_to_streams_0, 8), (self.qtgui_number_sink_0, 7))
+        self.connect((self.blocks_vector_to_streams_0, 5), (self.qtgui_number_sink_0, 4))
         self.connect((self.blocks_vector_to_streams_0, 7), (self.qtgui_number_sink_0, 6))
-        self.connect((self.blocks_vector_to_streams_0, 12), (self.qtgui_number_sink_0_1, 3))
-        self.connect((self.blocks_vector_to_streams_0, 13), (self.qtgui_number_sink_0_1, 4))
-        self.connect((self.blocks_vector_to_streams_0, 14), (self.qtgui_number_sink_0_1, 5))
-        self.connect((self.blocks_vector_to_streams_0, 9), (self.qtgui_number_sink_0_1, 0))
-        self.connect((self.blocks_vector_to_streams_0, 15), (self.qtgui_number_sink_0_1, 6))
-        self.connect((self.blocks_vector_to_streams_0, 10), (self.qtgui_number_sink_0_1, 1))
-        self.connect((self.blocks_vector_to_streams_0, 16), (self.qtgui_number_sink_0_1, 7))
-        self.connect((self.blocks_vector_to_streams_0, 11), (self.qtgui_number_sink_0_1, 2))
-        self.connect((self.blocks_vector_to_streams_0, 23), (self.qtgui_number_sink_0_1_0, 6))
-        self.connect((self.blocks_vector_to_streams_0, 17), (self.qtgui_number_sink_0_1_0, 0))
-        self.connect((self.blocks_vector_to_streams_0, 18), (self.qtgui_number_sink_0_1_0, 1))
-        self.connect((self.blocks_vector_to_streams_0, 24), (self.qtgui_number_sink_0_1_0, 7))
-        self.connect((self.blocks_vector_to_streams_0, 19), (self.qtgui_number_sink_0_1_0, 2))
-        self.connect((self.blocks_vector_to_streams_0, 20), (self.qtgui_number_sink_0_1_0, 3))
-        self.connect((self.blocks_vector_to_streams_0, 21), (self.qtgui_number_sink_0_1_0, 4))
-        self.connect((self.blocks_vector_to_streams_0, 22), (self.qtgui_number_sink_0_1_0, 5))
-        self.connect((self.blocks_vector_to_streams_0, 27), (self.qtgui_number_sink_0_1_1, 2))
-        self.connect((self.blocks_vector_to_streams_0, 28), (self.qtgui_number_sink_0_1_1, 3))
-        self.connect((self.blocks_vector_to_streams_0, 29), (self.qtgui_number_sink_0_1_1, 4))
-        self.connect((self.blocks_vector_to_streams_0, 26), (self.qtgui_number_sink_0_1_1, 1))
-        self.connect((self.blocks_vector_to_streams_0, 30), (self.qtgui_number_sink_0_1_1, 5))
-        self.connect((self.blocks_vector_to_streams_0, 31), (self.qtgui_number_sink_0_1_1, 6))
-        self.connect((self.blocks_vector_to_streams_0, 32), (self.qtgui_number_sink_0_1_1, 7))
-        self.connect((self.blocks_vector_to_streams_0, 25), (self.qtgui_number_sink_0_1_1, 0))
+        self.connect((self.blocks_vector_to_streams_0, 13), (self.qtgui_number_sink_1, 4))
+        self.connect((self.blocks_vector_to_streams_0, 16), (self.qtgui_number_sink_1, 7))
+        self.connect((self.blocks_vector_to_streams_0, 15), (self.qtgui_number_sink_1, 6))
+        self.connect((self.blocks_vector_to_streams_0, 12), (self.qtgui_number_sink_1, 3))
+        self.connect((self.blocks_vector_to_streams_0, 11), (self.qtgui_number_sink_1, 2))
+        self.connect((self.blocks_vector_to_streams_0, 10), (self.qtgui_number_sink_1, 1))
+        self.connect((self.blocks_vector_to_streams_0, 9), (self.qtgui_number_sink_1, 0))
+        self.connect((self.blocks_vector_to_streams_0, 14), (self.qtgui_number_sink_1, 5))
+        self.connect((self.blocks_vector_to_streams_0, 19), (self.qtgui_number_sink_2, 2))
+        self.connect((self.blocks_vector_to_streams_0, 22), (self.qtgui_number_sink_2, 5))
+        self.connect((self.blocks_vector_to_streams_0, 18), (self.qtgui_number_sink_2, 1))
+        self.connect((self.blocks_vector_to_streams_0, 17), (self.qtgui_number_sink_2, 0))
+        self.connect((self.blocks_vector_to_streams_0, 21), (self.qtgui_number_sink_2, 4))
+        self.connect((self.blocks_vector_to_streams_0, 24), (self.qtgui_number_sink_2, 7))
+        self.connect((self.blocks_vector_to_streams_0, 20), (self.qtgui_number_sink_2, 3))
+        self.connect((self.blocks_vector_to_streams_0, 23), (self.qtgui_number_sink_2, 6))
+        self.connect((self.blocks_vector_to_streams_0, 27), (self.qtgui_number_sink_3, 2))
+        self.connect((self.blocks_vector_to_streams_0, 30), (self.qtgui_number_sink_3, 5))
+        self.connect((self.blocks_vector_to_streams_0, 26), (self.qtgui_number_sink_3, 1))
+        self.connect((self.blocks_vector_to_streams_0, 29), (self.qtgui_number_sink_3, 4))
+        self.connect((self.blocks_vector_to_streams_0, 25), (self.qtgui_number_sink_3, 0))
+        self.connect((self.blocks_vector_to_streams_0, 32), (self.qtgui_number_sink_3, 7))
+        self.connect((self.blocks_vector_to_streams_0, 31), (self.qtgui_number_sink_3, 6))
+        self.connect((self.blocks_vector_to_streams_0, 28), (self.qtgui_number_sink_3, 3))
         self.connect((self.epy_block_1, 2), (self.blocks_vector_to_streams_0, 0))
-        self.connect((self.epy_block_1, 1), (self.epy_block_0, 1))
         self.connect((self.epy_block_1, 0), (self.epy_block_0, 0))
+        self.connect((self.epy_block_1, 1), (self.epy_block_0, 1))
 
 
     def closeEvent(self, event):
@@ -283,12 +293,27 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
 
         event.accept()
 
+    def get_sigma(self):
+        return self.sigma
+
+    def set_sigma(self, sigma):
+        self.sigma = sigma
+        self.analog_sig_source_x_0.set_amplitude((self.sigma*10**(self.jam_db/20)))
+
     def get_samp_rate(self):
         return self.samp_rate
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
+        self.analog_sig_source_x_0.set_sampling_freq(self.samp_rate)
         self.epy_block_1.sampling_freq = self.samp_rate
+
+    def get_jam_db(self):
+        return self.jam_db
+
+    def set_jam_db(self, jam_db):
+        self.jam_db = jam_db
+        self.analog_sig_source_x_0.set_amplitude((self.sigma*10**(self.jam_db/20)))
 
     def get_dopp_step(self):
         return self.dopp_step
@@ -303,12 +328,6 @@ class GNSS_Acquisitor(gr.top_block, Qt.QWidget):
     def set_dopp_max(self, dopp_max):
         self.dopp_max = dopp_max
         self.epy_block_1.doppler_max = self.dopp_max
-
-    def get_code_step(self):
-        return self.code_step
-
-    def set_code_step(self, code_step):
-        self.code_step = code_step
 
 
 

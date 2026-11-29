@@ -126,7 +126,9 @@ class blk(gr.sync_block):
 
     def work(self, input_items, output_items):
 
-        signal = input_items[0][0]
+        n_vectors = len(input_items[0])
+        signal = input_items[0][-1]
+        # signal = input_items[0][0]
         doppler_vector = np.zeros(NUM_OF_PRN)
         delay_vector = np.zeros(NUM_OF_PRN)
         ratio_vector = np.zeros(NUM_OF_PRN)
@@ -143,8 +145,13 @@ class blk(gr.sync_block):
                 delay_vector[prn]   = F_NOT_FOUND
                 ratio_vector[prn]   = F_NOT_FOUND
 
-        output_items[0][0, :] = doppler_vector
-        output_items[1][0, :] = delay_vector
-        output_items[2][0, :] = ratio_vector
+        # output_items[0][0, :] = doppler_vector
+        # output_items[1][0, :] = delay_vector
+        # output_items[2][0, :] = ratio_vector
+        # fill every output row, so no stale data goes downstream
+        output_items[0][:n_vectors, :] = doppler_vector
+        output_items[1][:n_vectors, :] = delay_vector
+        output_items[2][:n_vectors, :] = ratio_vector
 
-        return 1
+        # return 1
+        return n_vectors

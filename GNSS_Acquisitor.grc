@@ -33,18 +33,6 @@ options:
     state: enabled
 
 blocks:
-- name: code_step
-  id: variable
-  parameters:
-    comment: ''
-    value: '1'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [472, 128.0]
-    rotation: 0
-    state: enabled
 - name: dopp_max
   id: variable
   parameters:
@@ -69,6 +57,39 @@ blocks:
     coordinate: [344, 128.0]
     rotation: 0
     state: enabled
+- name: jam_db
+  id: variable
+  parameters:
+    comment: ''
+    value: '10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [544, 128.0]
+    rotation: 0
+    state: disabled
+- name: jam_db
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: 'JSR '
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '30'
+    value: '10'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [664, 104.0]
+    rotation: 0
+    state: enabled
 - name: samp_rate
   id: variable
   parameters:
@@ -79,6 +100,59 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [280, 128.0]
+    rotation: 0
+    state: enabled
+- name: sigma
+  id: variable
+  parameters:
+    comment: ''
+    value: '2085.4274'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [472, 128.0]
+    rotation: 0
+    state: enabled
+- name: analog_sig_source_x_0
+  id: analog_sig_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: sigma*10**(jam_db/20)
+    comment: ''
+    freq: 200e3
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    offset: '0'
+    phase: '0'
+    samp_rate: samp_rate
+    showports: 'False'
+    type: complex
+    waveform: analog.GR_COS_WAVE
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [248, 284.0]
+    rotation: 0
+    state: enabled
+- name: blocks_add_xx_0
+  id: blocks_add_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [456, 252.0]
     rotation: 0
     state: enabled
 - name: blocks_file_source_0
@@ -100,7 +174,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [216, 248.0]
+    coordinate: [40, 208.0]
     rotation: 0
     state: enabled
 - name: blocks_interleaved_short_to_complex_1
@@ -118,7 +192,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [408, 264.0]
+    coordinate: [264, 224.0]
     rotation: 0
     state: enabled
 - name: blocks_null_sink_0
@@ -135,7 +209,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1200, 52.0]
+    coordinate: [1304, 68.0]
     rotation: 0
     state: enabled
 - name: blocks_stream_to_vector_0
@@ -273,8 +347,9 @@ blocks:
       \ * 3\n        )\n\n        self.sampling_freq = sampling_freq\n        self.doppler_step\
       \  = doppler_step\n        self.doppler_max   = doppler_max\n        self.acq_alfa\
       \      = acq_alfa\n        self.acq_avg_win   = acq_avg_win\n\n\n    def work(self,\
-      \ input_items, output_items):\n\n        signal = input_items[0][0]\n      \
-      \  doppler_vector = np.zeros(NUM_OF_PRN)\n        delay_vector = np.zeros(NUM_OF_PRN)\n\
+      \ input_items, output_items):\n\n        n_vectors = len(input_items[0])\n \
+      \       signal = input_items[0][-1]\n        # signal = input_items[0][0]\n\
+      \        doppler_vector = np.zeros(NUM_OF_PRN)\n        delay_vector = np.zeros(NUM_OF_PRN)\n\
       \        ratio_vector = np.zeros(NUM_OF_PRN)\n\n        for prn in range(NUM_OF_PRN):\n\
       \            if prn != 0:\n                result = acquire(signal, prn, self)\n\
       \                doppler_vector[prn] = result[\"doppler_hz\"]\n            \
@@ -283,9 +358,12 @@ blocks:
       \ Stats: \", doppler_vector[prn], delay_vector[prn], ratio_vector[prn])\n  \
       \          else:\n                doppler_vector[prn] = F_NOT_FOUND\n      \
       \          delay_vector[prn]   = F_NOT_FOUND\n                ratio_vector[prn]\
-      \   = F_NOT_FOUND\n\n        output_items[0][0, :] = doppler_vector\n      \
-      \  output_items[1][0, :] = delay_vector\n        output_items[2][0, :] = ratio_vector\n\
-      \n        return 1\n"
+      \   = F_NOT_FOUND\n\n        # output_items[0][0, :] = doppler_vector\n    \
+      \    # output_items[1][0, :] = delay_vector\n        # output_items[2][0, :]\
+      \ = ratio_vector\n        # fill every output row, so no stale data goes downstream\n\
+      \        output_items[0][:n_vectors, :] = doppler_vector\n        output_items[1][:n_vectors,\
+      \ :] = delay_vector\n        output_items[2][:n_vectors, :] = ratio_vector\n\
+      \n        # return 1\n        return n_vectors\n"
     acq_alfa: '5'
     acq_avg_win: '10'
     affinity: ''
@@ -372,7 +450,7 @@ blocks:
     coordinate: [1200, 100.0]
     rotation: 0
     state: enabled
-- name: qtgui_number_sink_0_1
+- name: qtgui_number_sink_1
   id: qtgui_number_sink
   parameters:
     affinity: ''
@@ -435,7 +513,7 @@ blocks:
     coordinate: [1200, 356.0]
     rotation: 0
     state: enabled
-- name: qtgui_number_sink_0_1_0
+- name: qtgui_number_sink_2
   id: qtgui_number_sink
   parameters:
     affinity: ''
@@ -498,7 +576,7 @@ blocks:
     coordinate: [1200, 612.0]
     rotation: 0
     state: enabled
-- name: qtgui_number_sink_0_1_1
+- name: qtgui_number_sink_3
   id: qtgui_number_sink
   parameters:
     affinity: ''
@@ -563,42 +641,44 @@ blocks:
     state: enabled
 
 connections:
+- [analog_sig_source_x_0, '0', blocks_add_xx_0, '1']
+- [blocks_add_xx_0, '0', blocks_stream_to_vector_0, '0']
 - [blocks_file_source_0, '0', blocks_interleaved_short_to_complex_1, '0']
-- [blocks_interleaved_short_to_complex_1, '0', blocks_stream_to_vector_0, '0']
+- [blocks_interleaved_short_to_complex_1, '0', blocks_add_xx_0, '0']
 - [blocks_stream_to_vector_0, '0', epy_block_1, '0']
 - [blocks_vector_to_streams_0, '0', blocks_null_sink_0, '0']
 - [blocks_vector_to_streams_0, '1', qtgui_number_sink_0, '0']
-- [blocks_vector_to_streams_0, '10', qtgui_number_sink_0_1, '1']
-- [blocks_vector_to_streams_0, '11', qtgui_number_sink_0_1, '2']
-- [blocks_vector_to_streams_0, '12', qtgui_number_sink_0_1, '3']
-- [blocks_vector_to_streams_0, '13', qtgui_number_sink_0_1, '4']
-- [blocks_vector_to_streams_0, '14', qtgui_number_sink_0_1, '5']
-- [blocks_vector_to_streams_0, '15', qtgui_number_sink_0_1, '6']
-- [blocks_vector_to_streams_0, '16', qtgui_number_sink_0_1, '7']
-- [blocks_vector_to_streams_0, '17', qtgui_number_sink_0_1_0, '0']
-- [blocks_vector_to_streams_0, '18', qtgui_number_sink_0_1_0, '1']
-- [blocks_vector_to_streams_0, '19', qtgui_number_sink_0_1_0, '2']
+- [blocks_vector_to_streams_0, '10', qtgui_number_sink_1, '1']
+- [blocks_vector_to_streams_0, '11', qtgui_number_sink_1, '2']
+- [blocks_vector_to_streams_0, '12', qtgui_number_sink_1, '3']
+- [blocks_vector_to_streams_0, '13', qtgui_number_sink_1, '4']
+- [blocks_vector_to_streams_0, '14', qtgui_number_sink_1, '5']
+- [blocks_vector_to_streams_0, '15', qtgui_number_sink_1, '6']
+- [blocks_vector_to_streams_0, '16', qtgui_number_sink_1, '7']
+- [blocks_vector_to_streams_0, '17', qtgui_number_sink_2, '0']
+- [blocks_vector_to_streams_0, '18', qtgui_number_sink_2, '1']
+- [blocks_vector_to_streams_0, '19', qtgui_number_sink_2, '2']
 - [blocks_vector_to_streams_0, '2', qtgui_number_sink_0, '1']
-- [blocks_vector_to_streams_0, '20', qtgui_number_sink_0_1_0, '3']
-- [blocks_vector_to_streams_0, '21', qtgui_number_sink_0_1_0, '4']
-- [blocks_vector_to_streams_0, '22', qtgui_number_sink_0_1_0, '5']
-- [blocks_vector_to_streams_0, '23', qtgui_number_sink_0_1_0, '6']
-- [blocks_vector_to_streams_0, '24', qtgui_number_sink_0_1_0, '7']
-- [blocks_vector_to_streams_0, '25', qtgui_number_sink_0_1_1, '0']
-- [blocks_vector_to_streams_0, '26', qtgui_number_sink_0_1_1, '1']
-- [blocks_vector_to_streams_0, '27', qtgui_number_sink_0_1_1, '2']
-- [blocks_vector_to_streams_0, '28', qtgui_number_sink_0_1_1, '3']
-- [blocks_vector_to_streams_0, '29', qtgui_number_sink_0_1_1, '4']
+- [blocks_vector_to_streams_0, '20', qtgui_number_sink_2, '3']
+- [blocks_vector_to_streams_0, '21', qtgui_number_sink_2, '4']
+- [blocks_vector_to_streams_0, '22', qtgui_number_sink_2, '5']
+- [blocks_vector_to_streams_0, '23', qtgui_number_sink_2, '6']
+- [blocks_vector_to_streams_0, '24', qtgui_number_sink_2, '7']
+- [blocks_vector_to_streams_0, '25', qtgui_number_sink_3, '0']
+- [blocks_vector_to_streams_0, '26', qtgui_number_sink_3, '1']
+- [blocks_vector_to_streams_0, '27', qtgui_number_sink_3, '2']
+- [blocks_vector_to_streams_0, '28', qtgui_number_sink_3, '3']
+- [blocks_vector_to_streams_0, '29', qtgui_number_sink_3, '4']
 - [blocks_vector_to_streams_0, '3', qtgui_number_sink_0, '2']
-- [blocks_vector_to_streams_0, '30', qtgui_number_sink_0_1_1, '5']
-- [blocks_vector_to_streams_0, '31', qtgui_number_sink_0_1_1, '6']
-- [blocks_vector_to_streams_0, '32', qtgui_number_sink_0_1_1, '7']
+- [blocks_vector_to_streams_0, '30', qtgui_number_sink_3, '5']
+- [blocks_vector_to_streams_0, '31', qtgui_number_sink_3, '6']
+- [blocks_vector_to_streams_0, '32', qtgui_number_sink_3, '7']
 - [blocks_vector_to_streams_0, '4', qtgui_number_sink_0, '3']
 - [blocks_vector_to_streams_0, '5', qtgui_number_sink_0, '4']
 - [blocks_vector_to_streams_0, '6', qtgui_number_sink_0, '5']
 - [blocks_vector_to_streams_0, '7', qtgui_number_sink_0, '6']
 - [blocks_vector_to_streams_0, '8', qtgui_number_sink_0, '7']
-- [blocks_vector_to_streams_0, '9', qtgui_number_sink_0_1, '0']
+- [blocks_vector_to_streams_0, '9', qtgui_number_sink_1, '0']
 - [epy_block_1, '0', epy_block_0, '0']
 - [epy_block_1, '1', epy_block_0, '1']
 - [epy_block_1, '2', blocks_vector_to_streams_0, '0']
