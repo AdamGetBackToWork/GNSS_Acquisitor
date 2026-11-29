@@ -28,7 +28,7 @@ options:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [288, 84.0]
+    coordinate: [168, 124.0]
     rotation: 0
     state: enabled
 
@@ -42,7 +42,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [592, 88.0]
+    coordinate: [472, 128.0]
     rotation: 0
     state: enabled
 - name: dopp_max
@@ -54,7 +54,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [528, 88.0]
+    coordinate: [408, 128.0]
     rotation: 0
     state: enabled
 - name: dopp_step
@@ -66,7 +66,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [464, 88.0]
+    coordinate: [344, 128.0]
     rotation: 0
     state: enabled
 - name: samp_rate
@@ -78,7 +78,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [400, 88.0]
+    coordinate: [280, 128.0]
     rotation: 0
     state: enabled
 - name: blocks_file_source_0
@@ -88,7 +88,7 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: ''
-    file: /Users/adam/Studia/MGR/SEM2/TRPZ/PRO/Test/L1_10s_skipped10000.iq
+    file: /Users/adam/Studia/MGR/SEM2/TRPZ/PRO/Test/L1_10s_skipped1000ms.iq
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
@@ -100,7 +100,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [288, 208.0]
+    coordinate: [216, 248.0]
     rotation: 0
     state: enabled
 - name: blocks_interleaved_short_to_complex_1
@@ -118,46 +118,178 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [520, 224.0]
+    coordinate: [408, 264.0]
+    rotation: 0
+    state: enabled
+- name: blocks_null_sink_0
+  id: blocks_null_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    bus_structure_sink: '[[0,],]'
+    comment: ''
+    num_inputs: '1'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1200, 52.0]
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_vector_0
+  id: blocks_stream_to_vector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: int(samp_rate * 1e-3)
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 268.0]
+    rotation: 0
+    state: enabled
+- name: blocks_vector_to_streams_0
+  id: blocks_vector_to_streams
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_streams: '33'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1032, 68.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\n\nNUM_OF_PRN = 33\n\
+      F_NOT_FOUND = -100000\n\nclass blk(gr.sync_block):\n\n    def __init__(self):\n\
+      \        gr.sync_block.__init__(\n            self,\n            name='Print\
+      \ Acquisition Stats',\n            in_sig=[(np.float32, NUM_OF_PRN)] * 2,\n\
+      \            out_sig=None\n        )\n\n    def work(self, input_items, output_items):\n\
+      \n        doppler_vector = input_items[0][0]\n        delay_vector   = input_items[1][0]\n\
+      \n        found_prns = []\n\n        # List found PRNs:\n        for prn in\
+      \ range(1, NUM_OF_PRN):\n            if doppler_vector[prn] != F_NOT_FOUND:\n\
+      \                found_prns.append(prn)\n        \n        # Print found PRNs:\n\
+      \        print(f\"\\nFound PRNs: {found_prns}\\n\")\n        \n        # Print\
+      \ acquisition stats with coherent spacing\n        for prn in found_prns:\n\
+      \            print(\n                f\"PRN: {prn:2d} | \"\n               \
+      \ f\"Doppler: {doppler_vector[prn]:7.1f} Hz | \"\n                f\"Delay:\
+      \ {delay_vector[prn]:7.1f} samples\"\n            )\n\n        return len(input_items[0])\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Print Acquisition Stats', 'blk', [], [('0', 'float', 33), ('1', 'float',
+      33)], [], '', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [880, 236.0]
     rotation: 0
     state: enabled
 - name: epy_block_1
   id: epy_block
   parameters:
-    _source_code: "\"\"\"\nEmbedded Python Blocks:\n\nEach time this file is saved,\
-      \ GRC will instantiate the first class it finds\nto get ports and parameters\
-      \ of your block. The arguments to __init__  will\nbe the parameters. All of\
-      \ them are required to have default values!\n\"\"\"\n\nimport numpy as np\n\
-      from gnuradio import gr\nimport scipy.fft as _fft\n\n#  Constants\nCA_RATE =\
-      \ 1.023e6\nCA_LEN = 1023\n\n# G2 phase selector taps (1-based stages) for PRN\
-      \ 1..32\nG2_TAPS = {\n    1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1,\
-      \ 9), 6: (2, 10),\n    7: (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3,\
-      \ 4), 12: (5, 6),\n    13: (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17:\
-      \ (1, 4), 18: (2, 5),\n    19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23:\
-      \ (1, 3), 24: (4, 6),\n    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10),\
-      \ 29: (1, 6), 30: (2, 7),\n    31: (3, 8), 32: (4, 9),\n}\n\n# Initial parameter\
-      \ values - to be overwritten by grc simulation parameters\nSAMPLING_FREQ = 25e6\n\
-      DOPPLER_STEP  = 500.0\nDOPPLER_MAX   = 5000.0\nCODE_STEP     = 1\nSKIP_MS  \
-      \     = 0\n\n\n\n\n# --------------------------------------------------------------------------\n\
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\n\n# \
+      \ Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN / CA_RATE\n\
+      \n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS = {\n   \
+      \ 1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n    7:\
+      \ (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n    13:\
+      \ (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n   \
+      \ 19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
+      \    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10), 29: (1, 6), 30: (2, 7),\n\
+      \    31: (3, 8), 32: (4, 9),\n}\n\n# Initial parameter values - to be overwritten\
+      \ by grc simulation parameters\nSAMPLING_FREQ = 25e6\nDOPPLER_STEP  = 500.0\n\
+      DOPPLER_MAX   = 5000.0\nSKIP_MS       = 0\nACQ_ALFA      = 10\nACQ_AVG_WIN \
+      \  = 10\nNUM_OF_PRN    = 33      # 33 to match PRN indexing, first PRN (0) is\
+      \ therefore not used\nF_NOT_FOUND   = -100000\n\n# --------------------------------------------------------------------------\n\
       # Acquisition DSP\n# --------------------------------------------------------------------------\n\
-      \n# # Generate CA Codes of GPS\n# def ca_code():\n\n# # Resample the CA code\
-      \ to the specific f_s\n# def resample_code():\n\n# # \n# def acquire_prn():\
-      \  \n\n# # \n# def acquire_iq_samples():\n\n\nclass blk(gr.sync_block):\n  \
-      \  \"\"\"Embedded Python Block example - a simple multiply const\"\"\"\n\n \
-      \   def __init__(self, sampling_freq = SAMPLING_FREQ, doppler_step = DOPPLER_STEP,\
-      \ \n                doppler_max = DOPPLER_MAX, code_step = CODE_STEP, skip_ms\
-      \ = SKIP_MS, \n                ): \n        \"\"\"arguments to this function\
-      \ show up as parameters in GRC\"\"\"\n        gr.sync_block.__init__(\n    \
-      \        self,\n            name='GPS Acquisitor',\n            in_sig=[np.complex64],\n\
-      \            out_sig=[np.complex64]\n        )\n\n        self.sampling_freq\
-      \ = sampling_freq\n        self.doppler_step  = doppler_step\n        self.doppler_max\
-      \   = doppler_max\n        self.code_step     = code_step\n        self.skip_ms\
-      \       = skip_ms\n\n\n    def work(self, input_items, output_items):\n    \
-      \    \"\"\"example: multiply with constant\"\"\"\n        output_items[0][:]\
-      \ = input_items[0] * self.example_param\n        return len(output_items[0])\n"
+      \n# # Generate CA Codes of GPS\ndef ca_code(prn):\n    \"\"\"Generate the 1023-chip\
+      \ GPS C/A code for a PRN (1..32) as +/-1 floats.\"\"\"\n    first_tap, second_tap\
+      \ = G2_TAPS[prn]\n    g1_register = [1] * 10\n    g2_register = [1] * 10\n \
+      \   code_bits = np.empty(CA_LEN, dtype=np.int8)\n\n    for chip_number in range(CA_LEN):\n\
+      \        code_bits[chip_number] = (g1_register[9] ^ g2_register[first_tap -\
+      \ 1] ^ g2_register[second_tap - 1])\n\n        g1_feedback = g1_register[2]\
+      \ ^ g1_register[9]\n        g2_feedback = (g2_register[1] ^ g2_register[2] ^\
+      \ g2_register[5] ^ g2_register[7] ^ g2_register[8] ^ g2_register[9])\n\n   \
+      \     g1_register = [g1_feedback] + g1_register[:-1]\n        g2_register =\
+      \ [g2_feedback] + g2_register[:-1]\n\n    return (1 - 2 * code_bits).astype(np.float32)\
+      \   # bit 0 -> +1, bit 1 -> -1\n\n# # Resample the CA code to the specific f_s\n\
+      # note - this version doesnt perform any anti-aliasing filtering, which from\
+      \ my estimation is fine for 25e6Hz\n# if the input signal fs goes down to 2\
+      \ or 4 MHz, then anti-aliasing filter should be implemented\ndef resample_code(chips,\
+      \ sampling_freq):\n    \"\"\"Resample one 1 ms code period to sampling_freq\
+      \ by holding each chip.\"\"\"\n    samples_per_code = int(round(sampling_freq\
+      \ * CODE_PERIOD_S))\n    chip_index = (np.arange(samples_per_code) * CA_LEN)\
+      \ // samples_per_code\n    return chips[chip_index]\n\ndef acquire(signal, prn,\
+      \ self):\n\n    \"\"\"Search one PRN in one 1 ms block of samples.\n\n    Must\
+      \ return a dict with:\n        \"doppler_hz\":    estimated Doppler\n      \
+      \  \"delay_samples\": estimated delay (same convention as make_test_signal)\n\
+      \        \"peak\":          peak value\n        \"noise\":         your noise\
+      \ estimate (mean outside the peak window)\n        \"ratio\":         peak /\
+      \ noise\n    \"\"\"\n    # Initial values - impossible to obtain through acqusition\
+      \ search space, treated as flags.\n    result = {\"doppler_hz\": F_NOT_FOUND,\
+      \ \"delay_samples\": F_NOT_FOUND, \"peak\": 0, \"noise\": 0, \"ratio\": F_NOT_FOUND}\n\
+      \n    t_step = np.arange(len(signal)) / self.sampling_freq\n\n    code = ca_code(prn)\n\
+      \    code = resample_code(code, self.sampling_freq)\n    code_fft_conj = np.conjugate(np.fft.fft(code))\n\
+      \n    half_win = self.acq_avg_win // 2\n\n    for tested_doppler in np.arange(-self.doppler_max,\
+      \ self.doppler_max + self.doppler_step, self.doppler_step):\n\n        shifted_signal\
+      \ = signal * np.exp(-1j * 2 * math.pi * tested_doppler * t_step)\n\n       \
+      \ corr_vals = abs(np.fft.ifft(np.fft.fft(shifted_signal) * code_fft_conj))\n\
+      \        \n        local_max_corr_val = max(corr_vals)\n        max_idx = np.argmax(corr_vals)\n\
+      \        indices = np.arange(len(corr_vals))\n\n        mask = (indices >= 1)\
+      \ & ((indices < max_idx - half_win) | (indices >= max_idx + half_win))\n   \
+      \     local_avg_corr_val = np.mean(corr_vals[mask])\n\n        if (local_max_corr_val\
+      \ > result[\"peak\"]) and (local_max_corr_val > self.acq_alfa * local_avg_corr_val)\
+      \ :\n                result[\"peak\"] = local_max_corr_val\n               \
+      \ result[\"noise\"] = local_avg_corr_val\n                result[\"ratio\"]\
+      \ = local_max_corr_val / local_avg_corr_val\n                result[\"doppler_hz\"\
+      ] = tested_doppler\n                result[\"delay_samples\"] = max_idx\n\n\
+      \    return result\n\n\nclass blk(gr.sync_block):\n\n    def __init__(self,\
+      \ sampling_freq = SAMPLING_FREQ, doppler_step = DOPPLER_STEP, \n           \
+      \     doppler_max = DOPPLER_MAX, skip_ms = SKIP_MS, \n                acq_alfa\
+      \ = ACQ_ALFA, acq_avg_win = ACQ_AVG_WIN): \n        \"\"\"arguments to this\
+      \ function show up as parameters in GRC\"\"\"\n        gr.sync_block.__init__(\n\
+      \            self,\n            name='GPS Acquisitor',\n            in_sig=[(np.complex64,\
+      \ int(sampling_freq * 1e-3))],\n            out_sig=[(np.float32, NUM_OF_PRN)]\
+      \ * 3\n        )\n\n        self.sampling_freq = sampling_freq\n        self.doppler_step\
+      \  = doppler_step\n        self.doppler_max   = doppler_max\n        self.acq_alfa\
+      \      = acq_alfa\n        self.acq_avg_win   = acq_avg_win\n\n\n    def work(self,\
+      \ input_items, output_items):\n\n        signal = input_items[0][0]\n      \
+      \  doppler_vector = np.zeros(NUM_OF_PRN)\n        delay_vector = np.zeros(NUM_OF_PRN)\n\
+      \        ratio_vector = np.zeros(NUM_OF_PRN)\n\n        for prn in range(NUM_OF_PRN):\n\
+      \            if prn != 0:\n                result = acquire(signal, prn, self)\n\
+      \                doppler_vector[prn] = result[\"doppler_hz\"]\n            \
+      \    delay_vector[prn] = result[\"delay_samples\"]\n                ratio_vector[prn]\
+      \ = max(result[\"ratio\"], 0)\n                # print(\"PRN: \", prn, \" -\
+      \ Stats: \", doppler_vector[prn], delay_vector[prn], ratio_vector[prn])\n  \
+      \          else:\n                doppler_vector[prn] = F_NOT_FOUND\n      \
+      \          delay_vector[prn]   = F_NOT_FOUND\n                ratio_vector[prn]\
+      \   = F_NOT_FOUND\n\n        output_items[0][0, :] = doppler_vector\n      \
+      \  output_items[1][0, :] = delay_vector\n        output_items[2][0, :] = ratio_vector\n\
+      \n        return 1\n"
+    acq_alfa: '5'
+    acq_avg_win: '10'
     affinity: ''
     alias: ''
-    code_step: code_step
     comment: ''
     doppler_max: dopp_max
     doppler_step: dopp_step
@@ -167,77 +299,309 @@ blocks:
     skip_ms: '0'
   states:
     _io_cache: ('GPS Acquisitor', 'blk', [('sampling_freq', '25000000.0'), ('doppler_step',
-      '500.0'), ('doppler_max', '5000.0'), ('code_step', '1'), ('skip_ms', '0')],
-      [('0', 'complex', 1)], [('0', 'complex', 1)], 'Embedded Python Block example
-      - a simple multiply const', ['code_step', 'doppler_max', 'doppler_step', 'sampling_freq',
-      'skip_ms'])
+      '500.0'), ('doppler_max', '5000.0'), ('skip_ms', '0'), ('acq_alfa', '10'), ('acq_avg_win',
+      '10')], [('0', 'complex', 25000)], [('0', 'float', 33), ('1', 'float', 33),
+      ('2', 'float', 33)], 'arguments to this function show up as parameters in GRC',
+      ['acq_alfa', 'acq_avg_win', 'doppler_max', 'doppler_step', 'sampling_freq'])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [696, 208.0]
+    coordinate: [720, 236.0]
     rotation: 0
     state: enabled
-- name: epy_block_1_0
-  id: epy_block
+- name: qtgui_number_sink_0
+  id: qtgui_number_sink
   parameters:
-    _source_code: "\"\"\"\nEmbedded Python Blocks:\n\nEach time this file is saved,\
-      \ GRC will instantiate the first class it finds\nto get ports and parameters\
-      \ of your block. The arguments to __init__  will\nbe the parameters. All of\
-      \ them are required to have default values!\n\"\"\"\n\nimport numpy as np\n\
-      from gnuradio import gr\nimport scipy.fft as _fft\n\n#  Constants\nCA_RATE =\
-      \ 1.023e6\nCA_LEN = 1023\n\n# G2 phase selector taps (1-based stages) for PRN\
-      \ 1..32\nG2_TAPS = {\n    1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1,\
-      \ 9), 6: (2, 10),\n    7: (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3,\
-      \ 4), 12: (5, 6),\n    13: (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17:\
-      \ (1, 4), 18: (2, 5),\n    19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23:\
-      \ (1, 3), 24: (4, 6),\n    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10),\
-      \ 29: (1, 6), 30: (2, 7),\n    31: (3, 8), 32: (4, 9),\n}\n\n# Initial parameter\
-      \ values - to be overwritten by grc simulation parameters\nSAMPLING_FREQ = 25e6\n\
-      DOPPLER_STEP  = 500.0\nDOPPLER_MAX   = 5000.0\nCODE_STEP     = 1\nSKIP_MS  \
-      \     = 0\n\n\n\n\n# --------------------------------------------------------------------------\n\
-      # Acquisition DSP\n# --------------------------------------------------------------------------\n\
-      \n# # Generate CA Codes of GPS\n# def ca_code():\n\n# # Resample the CA code\
-      \ to the specific f_s\n# def resample_code():\n\n# # \n# def acquire_prn():\
-      \  \n\n# # \n# def acquire_iq_samples():\n\n\nclass blk(gr.sync_block):\n  \
-      \  \"\"\"Embedded Python Block example - a simple multiply const\"\"\"\n\n \
-      \   def __init__(self, sampling_freq = SAMPLING_FREQ, doppler_step = DOPPLER_STEP,\
-      \ \n                doppler_max = DOPPLER_MAX, code_step = CODE_STEP, skip_ms\
-      \ = SKIP_MS, \n                ): \n        \"\"\"arguments to this function\
-      \ show up as parameters in GRC\"\"\"\n        gr.sync_block.__init__(\n    \
-      \        self,\n            name='Galileo Acquisitor',\n            in_sig=[np.complex64],\n\
-      \            out_sig=[np.complex64]\n        )\n\n        self.sampling_freq\
-      \ = sampling_freq\n        self.doppler_step  = doppler_step\n        self.doppler_max\
-      \   = doppler_max\n        self.code_step     = code_step\n        self.skip_ms\
-      \       = skip_ms\n\n\n    def work(self, input_items, output_items):\n    \
-      \    \"\"\"example: multiply with constant\"\"\"\n        output_items[0][:]\
-      \ = input_items[0] * self.example_param\n        return len(output_items[0])\n"
     affinity: ''
     alias: ''
-    code_step: code_step
+    autoscale: 'False'
+    avg: '0'
+    color1: ("blue", "red")
+    color10: ("black", "black")
+    color2: ("blue", "red")
+    color3: ("blue", "red")
+    color4: ("blue", "red")
+    color5: ("black", "black")
+    color6: ("blue", "red")
+    color7: ("blue", "red")
+    color8: ("blue", "red")
+    color9: ("black", "black")
     comment: ''
-    doppler_max: dopp_max
-    doppler_step: dopp_step
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    sampling_freq: samp_rate
-    skip_ms: '0'
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: 0, 0, 1, 1
+    label1: '"PRN 1"'
+    label10: ''
+    label2: '"PRN 2"'
+    label3: '"PRN 3"'
+    label4: '"PRN 4"'
+    label5: '"PRN 5"'
+    label6: '"PRN 6"'
+    label7: '"PRN 7"'
+    label8: '"PRN 8"'
+    label9: ''
+    max: '30'
+    min: '0'
+    name: '""'
+    nconnections: '8'
+    type: float
+    unit1: ''
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
   states:
-    _io_cache: ('Galileo Acquisitor', 'blk', [('sampling_freq', '25000000.0'), ('doppler_step',
-      '500.0'), ('doppler_max', '5000.0'), ('code_step', '1'), ('skip_ms', '0')],
-      [('0', 'complex', 1)], [('0', 'complex', 1)], 'Embedded Python Block example
-      - a simple multiply const', ['code_step', 'doppler_max', 'doppler_step', 'sampling_freq',
-      'skip_ms'])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [696, 320.0]
+    coordinate: [1200, 100.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_number_sink_0_1
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("blue", "red")
+    color10: ("black", "black")
+    color2: ("blue", "red")
+    color3: ("blue", "red")
+    color4: ("blue", "red")
+    color5: ("blue", "red")
+    color6: ("blue", "red")
+    color7: ("blue", "red")
+    color8: ("blue", "red")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: 0, 1, 1, 1
+    label1: '"PRN 9"'
+    label10: ''
+    label2: '"PRN 10"'
+    label3: '"PRN 11"'
+    label4: '"PRN 12"'
+    label5: '"PRN 13"'
+    label6: '"PRN 14"'
+    label7: '"PRN 15"'
+    label8: '"PRN 16"'
+    label9: ''
+    max: '30'
+    min: '0'
+    name: '""'
+    nconnections: '8'
+    type: float
+    unit1: ''
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1200, 356.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_number_sink_0_1_0
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("blue", "red")
+    color10: ("black", "black")
+    color2: ("blue", "red")
+    color3: ("blue", "red")
+    color4: ("blue", "red")
+    color5: ("blue", "red")
+    color6: ("blue", "red")
+    color7: ("blue", "red")
+    color8: ("blue", "red")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: 0, 2, 1, 1
+    label1: '"PRN 17"'
+    label10: ''
+    label2: '"PRN 18"'
+    label3: '"PRN 19"'
+    label4: '"PRN 20"'
+    label5: '"PRN 21"'
+    label6: '"PRN 22"'
+    label7: '"PRN 23"'
+    label8: '"PRN 24"'
+    label9: ''
+    max: '30'
+    min: '0'
+    name: '""'
+    nconnections: '8'
+    type: float
+    unit1: ''
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1200, 612.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_number_sink_0_1_1
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("blue", "red")
+    color10: ("black", "black")
+    color2: ("blue", "red")
+    color3: ("blue", "red")
+    color4: ("blue", "red")
+    color5: ("blue", "red")
+    color6: ("blue", "red")
+    color7: ("blue", "red")
+    color8: ("blue", "red")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: 0, 3, 1, 1
+    label1: '"PRN 25"'
+    label10: ''
+    label2: '"PRN 26"'
+    label3: '"PRN 27"'
+    label4: '"PRN 28"'
+    label5: '"PRN 29"'
+    label6: '"PRN 30"'
+    label7: '"PRN 31"'
+    label8: '"PRN 32"'
+    label9: ''
+    max: '30'
+    min: '0'
+    name: '""'
+    nconnections: '8'
+    type: float
+    unit1: ''
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1200, 868.0]
     rotation: 0
     state: enabled
 
 connections:
 - [blocks_file_source_0, '0', blocks_interleaved_short_to_complex_1, '0']
-- [blocks_interleaved_short_to_complex_1, '0', epy_block_1, '0']
-- [blocks_interleaved_short_to_complex_1, '0', epy_block_1_0, '0']
+- [blocks_interleaved_short_to_complex_1, '0', blocks_stream_to_vector_0, '0']
+- [blocks_stream_to_vector_0, '0', epy_block_1, '0']
+- [blocks_vector_to_streams_0, '0', blocks_null_sink_0, '0']
+- [blocks_vector_to_streams_0, '1', qtgui_number_sink_0, '0']
+- [blocks_vector_to_streams_0, '10', qtgui_number_sink_0_1, '1']
+- [blocks_vector_to_streams_0, '11', qtgui_number_sink_0_1, '2']
+- [blocks_vector_to_streams_0, '12', qtgui_number_sink_0_1, '3']
+- [blocks_vector_to_streams_0, '13', qtgui_number_sink_0_1, '4']
+- [blocks_vector_to_streams_0, '14', qtgui_number_sink_0_1, '5']
+- [blocks_vector_to_streams_0, '15', qtgui_number_sink_0_1, '6']
+- [blocks_vector_to_streams_0, '16', qtgui_number_sink_0_1, '7']
+- [blocks_vector_to_streams_0, '17', qtgui_number_sink_0_1_0, '0']
+- [blocks_vector_to_streams_0, '18', qtgui_number_sink_0_1_0, '1']
+- [blocks_vector_to_streams_0, '19', qtgui_number_sink_0_1_0, '2']
+- [blocks_vector_to_streams_0, '2', qtgui_number_sink_0, '1']
+- [blocks_vector_to_streams_0, '20', qtgui_number_sink_0_1_0, '3']
+- [blocks_vector_to_streams_0, '21', qtgui_number_sink_0_1_0, '4']
+- [blocks_vector_to_streams_0, '22', qtgui_number_sink_0_1_0, '5']
+- [blocks_vector_to_streams_0, '23', qtgui_number_sink_0_1_0, '6']
+- [blocks_vector_to_streams_0, '24', qtgui_number_sink_0_1_0, '7']
+- [blocks_vector_to_streams_0, '25', qtgui_number_sink_0_1_1, '0']
+- [blocks_vector_to_streams_0, '26', qtgui_number_sink_0_1_1, '1']
+- [blocks_vector_to_streams_0, '27', qtgui_number_sink_0_1_1, '2']
+- [blocks_vector_to_streams_0, '28', qtgui_number_sink_0_1_1, '3']
+- [blocks_vector_to_streams_0, '29', qtgui_number_sink_0_1_1, '4']
+- [blocks_vector_to_streams_0, '3', qtgui_number_sink_0, '2']
+- [blocks_vector_to_streams_0, '30', qtgui_number_sink_0_1_1, '5']
+- [blocks_vector_to_streams_0, '31', qtgui_number_sink_0_1_1, '6']
+- [blocks_vector_to_streams_0, '32', qtgui_number_sink_0_1_1, '7']
+- [blocks_vector_to_streams_0, '4', qtgui_number_sink_0, '3']
+- [blocks_vector_to_streams_0, '5', qtgui_number_sink_0, '4']
+- [blocks_vector_to_streams_0, '6', qtgui_number_sink_0, '5']
+- [blocks_vector_to_streams_0, '7', qtgui_number_sink_0, '6']
+- [blocks_vector_to_streams_0, '8', qtgui_number_sink_0, '7']
+- [blocks_vector_to_streams_0, '9', qtgui_number_sink_0_1, '0']
+- [epy_block_1, '0', epy_block_0, '0']
+- [epy_block_1, '1', epy_block_0, '1']
+- [epy_block_1, '2', blocks_vector_to_streams_0, '0']
 
 metadata:
   file_format: 1
