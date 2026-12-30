@@ -28,7 +28,7 @@ options:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [168, 124.0]
+    coordinate: [32, 28.0]
     rotation: 0
     state: enabled
 
@@ -42,7 +42,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [408, 128.0]
+    coordinate: [352, 32.0]
     rotation: 0
     state: enabled
 - name: dopp_step
@@ -54,21 +54,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [344, 128.0]
+    coordinate: [288, 32.0]
     rotation: 0
     state: enabled
-- name: jam_db
-  id: variable
-  parameters:
-    comment: ''
-    value: '10'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [544, 128.0]
-    rotation: 0
-    state: disabled
 - name: jam_db
   id: variable_qtgui_range
   parameters:
@@ -78,16 +66,16 @@ blocks:
     min_len: '200'
     orient: QtCore.Qt.Horizontal
     rangeType: float
-    start: '0'
+    start: '-20'
     step: '1'
     stop: '30'
-    value: '10'
+    value: '-20'
     widget: counter_slider
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [664, 104.0]
+    coordinate: [144, 28.0]
     rotation: 0
     state: enabled
 - name: samp_rate
@@ -99,7 +87,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [280, 128.0]
+    coordinate: [224, 32.0]
     rotation: 0
     state: enabled
 - name: sigma
@@ -111,7 +99,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [472, 128.0]
+    coordinate: [416, 32.0]
     rotation: 0
     state: enabled
 - name: analog_sig_source_x_0
@@ -134,7 +122,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [248, 284.0]
+    coordinate: [40, 332.0]
     rotation: 0
     state: enabled
 - name: blocks_add_xx_0
@@ -152,7 +140,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [456, 252.0]
+    coordinate: [328, 228.0]
     rotation: 0
     state: enabled
 - name: blocks_file_source_0
@@ -162,19 +150,19 @@ blocks:
     alias: ''
     begin_tag: pmt.PMT_NIL
     comment: ''
-    file: /Users/adam/Studia/MGR/SEM2/TRPZ/PRO/Test/L1_10s_skipped1000ms.iq
+    file: /Users/adam/Studia/MGR/SEM2/TRPZ/PRO/Test/L1_100s_skipped1000ms.iq
     length: '0'
     maxoutbuf: '0'
     minoutbuf: '0'
     offset: '0'
-    repeat: 'True'
+    repeat: 'False'
     type: short
     vlen: '1'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [40, 208.0]
+    coordinate: [24, 208.0]
     rotation: 0
     state: enabled
 - name: blocks_interleaved_short_to_complex_1
@@ -192,7 +180,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [264, 224.0]
+    coordinate: [192, 224.0]
     rotation: 0
     state: enabled
 - name: blocks_null_sink_0
@@ -209,7 +197,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1304, 68.0]
+    coordinate: [1504, 68.0]
     rotation: 0
     state: enabled
 - name: blocks_stream_to_vector_0
@@ -227,7 +215,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [568, 268.0]
+    coordinate: [416, 244.0]
     rotation: 0
     state: enabled
 - name: blocks_vector_to_streams_0
@@ -245,7 +233,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1032, 68.0]
+    coordinate: [1232, 68.0]
     rotation: 0
     state: enabled
 - name: epy_block_0
@@ -254,32 +242,199 @@ blocks:
     _source_code: "import numpy as np\nfrom gnuradio import gr\n\nNUM_OF_PRN = 33\n\
       F_NOT_FOUND = -100000\n\nclass blk(gr.sync_block):\n\n    def __init__(self):\n\
       \        gr.sync_block.__init__(\n            self,\n            name='Print\
-      \ Acquisition Stats',\n            in_sig=[(np.float32, NUM_OF_PRN)] * 2,\n\
-      \            out_sig=None\n        )\n\n    def work(self, input_items, output_items):\n\
-      \n        doppler_vector = input_items[0][0]\n        delay_vector   = input_items[1][0]\n\
-      \n        found_prns = []\n\n        # List found PRNs:\n        for prn in\
-      \ range(1, NUM_OF_PRN):\n            if doppler_vector[prn] != F_NOT_FOUND:\n\
-      \                found_prns.append(prn)\n        \n        # Print found PRNs:\n\
-      \        print(f\"\\nFound PRNs: {found_prns}\\n\")\n        \n        # Print\
-      \ acquisition stats with coherent spacing\n        for prn in found_prns:\n\
+      \ Acquisition Stats - Step 2',\n            in_sig=[(np.float32, NUM_OF_PRN)]\
+      \ * 3,\n            out_sig=None\n        )\n\n    def work(self, input_items,\
+      \ output_items):\n\n        doppler_vector = input_items[0][0]\n        delay_vector\
+      \   = input_items[1][0]\n        ratio_vector   = input_items[2][0]\n\n    \
+      \    found_prns = []\n\n        # List found PRNs:\n        for prn in range(1,\
+      \ NUM_OF_PRN):\n            if doppler_vector[prn] != F_NOT_FOUND:\n       \
+      \         found_prns.append(prn)\n        \n        # Print found PRNs:\n  \
+      \      print(f\"\\nSTEP 2 | Acquired PRNs: {found_prns}\\n\")\n        \n  \
+      \      # Print acquisition stats with coherent spacing\n        for prn in found_prns:\n\
       \            print(\n                f\"PRN: {prn:2d} | \"\n               \
       \ f\"Doppler: {doppler_vector[prn]:7.1f} Hz | \"\n                f\"Delay:\
-      \ {delay_vector[prn]:7.1f} samples\"\n            )\n\n        return len(input_items[0])\n"
+      \ {delay_vector[prn]:7.1f} samples | \"\n                f\"Ratio: {ratio_vector[prn]:7.1f}\"\
+      \n            )\n\n        return len(input_items[0])\n"
     affinity: ''
     alias: ''
     comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
   states:
-    _io_cache: ('Print Acquisition Stats', 'blk', [], [('0', 'float', 33), ('1', 'float',
-      33)], [], '', [])
+    _io_cache: ('Print Acquisition Stats - Step 2', 'blk', [], [('0', 'float', 33),
+      ('1', 'float', 33), ('2', 'float', 33)], [], '', [])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [880, 236.0]
+    coordinate: [1032, 260.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0_0
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\n\nNUM_OF_PRN = 33\n\
+      F_NOT_FOUND = -100000\n\nclass blk(gr.sync_block):\n\n    def __init__(self):\n\
+      \        gr.sync_block.__init__(\n            self,\n            name='Print\
+      \ Acquisition Stats - Step 1',\n            in_sig=[(np.float32, NUM_OF_PRN)]\
+      \ * 3,\n            out_sig=None\n        )\n        self.trigger = 0\n\n  \
+      \  def work(self, input_items, output_items):\n\n        doppler_vector = input_items[0][0]\n\
+      \        delay_vector   = input_items[1][0]\n        ratio_vector   = input_items[2][0]\n\
+      \n        found_prns = []\n\n        if self.trigger == 0:\n            # List\
+      \ found PRNs:\n            for prn in range(1, NUM_OF_PRN):\n              \
+      \  if doppler_vector[prn] != F_NOT_FOUND:\n                    found_prns.append(prn)\n\
+      \            \n            # Print found PRNs:\n            print(f\"\\nSTEP\
+      \ 1 | Acquired PRNs: {found_prns}\\n\")\n            \n            # Print acquisition\
+      \ stats with coherent spacing\n            print(\"Acquisition stats:\")\n \
+      \           for prn in found_prns:\n                print(\n               \
+      \     f\"PRN: {prn:2d} | \"\n                    f\"Doppler: {doppler_vector[prn]:7.1f}\
+      \ Hz | \"\n                    f\"Delay: {delay_vector[prn]:7.1f} samples |\
+      \ \"\n                    f\"Ratio: {ratio_vector[prn]:7.1f}\"\n           \
+      \     )\n            \n            self.trigger = 1\n\n        return len(input_items[0])\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Print Acquisition Stats - Step 1', 'blk', [], [('0', 'float', 33),
+      ('1', 'float', 33), ('2', 'float', 33)], [], '', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [856, 124.0]
     rotation: 0
     state: enabled
 - name: epy_block_1
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\n\n# \
+      \ Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN / CA_RATE\n\
+      \n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS = {\n   \
+      \ 1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n    7:\
+      \ (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n    13:\
+      \ (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n   \
+      \ 19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
+      \    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10), 29: (1, 6), 30: (2, 7),\n\
+      \    31: (3, 8), 32: (4, 9),\n}\n\nSAMPLING_FREQ = 25e6\nSKIP_MS       = 0\n\
+      ACQ_ALFA      = 5\nACQ_AVG_WIN   = 10\nDOPPLER_HALF  = 200.0   # Hz searched\
+      \ each side of the Step 1 Doppler\nDOPPLER_STEP  = 100.0   # Hz\nDELAY_HALF\
+      \    = 30      # samples searched each side of the last delay\nMAX_MISSES  \
+      \  = 3       # consecutive misses before searching all delays\nNUM_OF_PRN  \
+      \  = 33\nF_NOT_FOUND   = -100000\n\n\ndef ca_code(prn):\n    \"\"\"Generate\
+      \ the 1023-chip GPS C/A code for a PRN (1..32) as +/-1 floats.\"\"\"\n    first_tap,\
+      \ second_tap = G2_TAPS[prn]\n    g1 = [1] * 10\n    g2 = [1] * 10\n    bits\
+      \ = np.empty(CA_LEN, dtype=np.int8)\n    for i in range(CA_LEN):\n        bits[i]\
+      \ = g1[9] ^ g2[first_tap - 1] ^ g2[second_tap - 1]\n        fb1 = g1[2] ^ g1[9]\n\
+      \        fb2 = g2[1] ^ g2[2] ^ g2[5] ^ g2[7] ^ g2[8] ^ g2[9]\n        g1 = [fb1]\
+      \ + g1[:-1]\n        g2 = [fb2] + g2[:-1]\n    return (1 - 2 * bits).astype(np.float32)\n\
+      \n\ndef resample_code(chips, sampling_freq):\n    \"\"\"Resample one 1 ms code\
+      \ period to sampling_freq by holding each chip.\"\"\"\n    n = int(round(sampling_freq\
+      \ * CODE_PERIOD_S))\n    return chips[(np.arange(n) * CA_LEN) // n]\n\n\n# --------------------------------------------------------------------------\n\
+      # Assisted Acquisition DSP\n# --------------------------------------------------------------------------\n\
+      \ndef circular_distance(n_samples, centre):\n    \"\"\"Distance of every delay\
+      \ from 'centre', wrapping around the code period.\"\"\"\n    indices = np.arange(n_samples)\n\
+      \    return np.abs((indices - centre + n_samples // 2) % n_samples - n_samples\
+      \ // 2)\n\n\ndef assisted_acquire(signal, prn, doppler, delay, search_all, self):\n\
+      \    \"\"\"Search one PRN around a known Doppler and code delay in one 1 ms\
+      \ block.\n\n    Returns a dict with:\n        \"doppler_hz\":    estimated Doppler\n\
+      \        \"delay_samples\": estimated delay\n        \"peak\":          peak\
+      \ value\n        \"noise\":         noise estimate (mean outside the peak window)\n\
+      \        \"ratio\":         peak / noise\n    \"\"\"\n    # Initial values -\
+      \ impossible to obtain through acqusition search space, treated as flags.\n\
+      \    result = {\"doppler_hz\": F_NOT_FOUND, \"delay_samples\": F_NOT_FOUND,\
+      \ \"peak\": 0, \"noise\": 0, \"ratio\": F_NOT_FOUND}\n\n    t_step = np.arange(len(signal))\
+      \ / self.sampling_freq\n\n    code_fft_conj = self.code_fft_conj[prn]\n\n  \
+      \  # Delays to look at: a window around the last one, or all of them if the\
+      \ PRN was lost\n    if search_all:\n        search_idx = np.arange(len(signal))\n\
+      \    else:\n        search_idx = np.where(circular_distance(len(signal), int(delay))\
+      \ <= self.delay_half)[0]\n\n    # the correlation peak is about one chip wide\
+      \ to each side, keep it out of the noise\n    guard = int(math.ceil(self.sampling_freq\
+      \ / CA_RATE))\n\n    for tested_doppler in np.arange(doppler - self.doppler_half,\
+      \ doppler + self.doppler_half + self.doppler_step, self.doppler_step):\n\n \
+      \       shifted_signal = signal * np.exp(-1j * 2 * math.pi * tested_doppler\
+      \ * t_step)\n\n        corr_vals = abs(np.fft.ifft(np.fft.fft(shifted_signal)\
+      \ * code_fft_conj))\n\n        max_idx = search_idx[np.argmax(corr_vals[search_idx])]\n\
+      \        local_max_corr_val = corr_vals[max_idx]\n\n        mask = circular_distance(len(corr_vals),\
+      \ max_idx) > guard\n        local_avg_corr_val = np.mean(corr_vals[mask])\n\n\
+      \        if (local_max_corr_val > result[\"peak\"]) and (local_max_corr_val\
+      \ > self.acq_alfa * local_avg_corr_val):\n            result[\"peak\"] = local_max_corr_val\n\
+      \            result[\"noise\"] = local_avg_corr_val\n            result[\"ratio\"\
+      ] = local_max_corr_val / local_avg_corr_val\n            result[\"doppler_hz\"\
+      ] = tested_doppler\n            result[\"delay_samples\"] = max_idx\n\n    return\
+      \ result\n\n\nclass blk(gr.sync_block):\n\n    def __init__(self, sampling_freq\
+      \ = SAMPLING_FREQ, skip_ms = SKIP_MS,\n                acq_alfa = ACQ_ALFA,\
+      \ acq_avg_win = ACQ_AVG_WIN,\n                doppler_half = DOPPLER_HALF, doppler_step\
+      \ = DOPPLER_STEP,\n                delay_half = DELAY_HALF, max_misses = MAX_MISSES):\n\
+      \        \"\"\"arguments to this function show up as parameters in GRC\"\"\"\
+      \n        gr.sync_block.__init__(\n            self,\n            name='GPS\
+      \ Acquisitor - Step 2',\n            in_sig=[(np.complex64, int(sampling_freq\
+      \ * 1e-3)), (np.float32, NUM_OF_PRN), (np.float32, NUM_OF_PRN), (np.float32,\
+      \ NUM_OF_PRN)],\n            out_sig=[(np.float32, NUM_OF_PRN)] * 3\n      \
+      \  )\n\n        self.sampling_freq = sampling_freq\n        self.acq_alfa  \
+      \    = acq_alfa\n        self.acq_avg_win   = acq_avg_win\n        self.doppler_half\
+      \  = doppler_half\n        self.doppler_step  = doppler_step\n        self.delay_half\
+      \    = delay_half\n        self.max_misses    = max_misses\n\n        # CA codes\
+      \ never change, so generate them (and their FFT) only once\n        self.code_fft_conj\
+      \ = {}\n        for prn in range(1, NUM_OF_PRN):\n            code = resample_code(ca_code(prn),\
+      \ self.sampling_freq)\n            self.code_fft_conj[prn] = np.conjugate(np.fft.fft(code))\n\
+      \n        # state kept between work() calls, this is what makes it track\n \
+      \       self.track_delay = np.full(NUM_OF_PRN, F_NOT_FOUND, dtype=float)\n \
+      \       self.miss_count  = np.zeros(NUM_OF_PRN, dtype=int)\n\n\n    def work(self,\
+      \ input_items, output_items):\n\n        n_vectors = len(input_items[0])\n \
+      \       signal = input_items[0][-1]\n        coarse_doppler = input_items[1][-1]\n\
+      \        coarse_delay   = input_items[2][-1]\n\n        doppler_vector = np.full(NUM_OF_PRN,\
+      \ F_NOT_FOUND, dtype=float)\n        delay_vector   = np.full(NUM_OF_PRN, F_NOT_FOUND,\
+      \ dtype=float)\n        ratio_vector   = np.zeros(NUM_OF_PRN)\n\n        for\
+      \ prn in range(1, NUM_OF_PRN):\n            if coarse_doppler[prn] == F_NOT_FOUND:\n\
+      \                continue\n\n            if self.track_delay[prn] == F_NOT_FOUND:\
+      \    # first time: take Step 1 delay\n                self.track_delay[prn]\
+      \ = coarse_delay[prn]\n\n            search_all = self.miss_count[prn] >= self.max_misses\n\
+      \n            # Doppler window stays centred on Step 1, so it cannot wander\
+      \ off\n            result = assisted_acquire(signal, prn, coarse_doppler[prn],\
+      \ self.track_delay[prn], search_all, self)\n\n            # a data bit flip\
+      \ can wipe out one block, so try the previous one\n            if result[\"\
+      ratio\"] == F_NOT_FOUND and n_vectors > 1:\n                result = assisted_acquire(input_items[0][-2],\
+      \ prn, coarse_doppler[prn], self.track_delay[prn], search_all, self)\n\n   \
+      \         doppler_vector[prn] = coarse_doppler[prn]\n            if result[\"\
+      ratio\"] != F_NOT_FOUND:\n                self.track_delay[prn] = result[\"\
+      delay_samples\"]\n                self.miss_count[prn]  = 0\n              \
+      \  doppler_vector[prn]   = result[\"doppler_hz\"]\n            else:       \
+      \                                # keep the last good delay\n              \
+      \  self.miss_count[prn] += 1\n\n            delay_vector[prn] = self.track_delay[prn]\n\
+      \            ratio_vector[prn] = max(result[\"ratio\"], 0)\n            # print(\"\
+      From STEP 2 - PRN: \", prn, \" - Stats: \", doppler_vector[prn], delay_vector[prn],\
+      \ ratio_vector[prn])\n\n        # fill every output row, so no stale data goes\
+      \ downstream\n        output_items[0][:n_vectors, :] = doppler_vector\n    \
+      \    output_items[1][:n_vectors, :] = delay_vector\n        output_items[2][:n_vectors,\
+      \ :] = ratio_vector\n\n        return n_vectors"
+    acq_alfa: '5'
+    acq_avg_win: '10'
+    affinity: ''
+    alias: ''
+    comment: ''
+    delay_half: '60'
+    doppler_half: '200'
+    doppler_step: '10'
+    max_misses: '5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    sampling_freq: samp_rate
+    skip_ms: '0'
+  states:
+    _io_cache: ('GPS Acquisitor - Step 2', 'blk', [('sampling_freq', '25000000.0'),
+      ('skip_ms', '0'), ('acq_alfa', '5'), ('acq_avg_win', '10'), ('doppler_half',
+      '200.0'), ('doppler_step', '100.0'), ('delay_half', '30'), ('max_misses', '3')],
+      [('0', 'complex', 25000), ('1', 'float', 33), ('2', 'float', 33), ('3', 'float',
+      33)], [('0', 'float', 33), ('1', 'float', 33), ('2', 'float', 33)], 'arguments
+      to this function show up as parameters in GRC', ['acq_alfa', 'acq_avg_win',
+      'delay_half', 'doppler_half', 'doppler_step', 'max_misses', 'sampling_freq'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [856, 244.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_1_0
   id: epy_block
   parameters:
     _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\n\n# \
@@ -384,7 +539,117 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [720, 236.0]
+    coordinate: [512, 28.0]
+    rotation: 0
+    state: disabled
+- name: epy_block_2
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\n\n# \
+      \ Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN / CA_RATE\n\
+      \n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS = {\n   \
+      \ 1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n    7:\
+      \ (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n    13:\
+      \ (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n   \
+      \ 19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
+      \    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10), 29: (1, 6), 30: (2, 7),\n\
+      \    31: (3, 8), 32: (4, 9),\n}\n\n# Initial parameter values - to be overwritten\
+      \ by grc simulation parameters\nSAMPLING_FREQ = 25e6\nDOPPLER_STEP  = 500.0\n\
+      DOPPLER_MAX   = 5000.0\nSKIP_MS       = 0\nACQ_ALFA      = 10\nACQ_AVG_WIN \
+      \  = 10\nNUM_OF_PRN    = 33      # 33 to match PRN indexing, first PRN (0) is\
+      \ therefore not used\nF_NOT_FOUND   = -100000\nCOUNT_MAX     = 100\n\n# --------------------------------------------------------------------------\n\
+      # Acquisition DSP\n# --------------------------------------------------------------------------\n\
+      \n# # Generate CA Codes of GPS\ndef ca_code(prn):\n    \"\"\"Generate the 1023-chip\
+      \ GPS C/A code for a PRN (1..32) as +/-1 floats.\"\"\"\n    first_tap, second_tap\
+      \ = G2_TAPS[prn]\n    g1_register = [1] * 10\n    g2_register = [1] * 10\n \
+      \   code_bits = np.empty(CA_LEN, dtype=np.int8)\n\n    for chip_number in range(CA_LEN):\n\
+      \        code_bits[chip_number] = (g1_register[9] ^ g2_register[first_tap -\
+      \ 1] ^ g2_register[second_tap - 1])\n\n        g1_feedback = g1_register[2]\
+      \ ^ g1_register[9]\n        g2_feedback = (g2_register[1] ^ g2_register[2] ^\
+      \ g2_register[5] ^ g2_register[7] ^ g2_register[8] ^ g2_register[9])\n\n   \
+      \     g1_register = [g1_feedback] + g1_register[:-1]\n        g2_register =\
+      \ [g2_feedback] + g2_register[:-1]\n\n    return (1 - 2 * code_bits).astype(np.float32)\
+      \   # bit 0 -> +1, bit 1 -> -1\n\n# # Resample the CA code to the specific f_s\n\
+      # note - this version doesnt perform any anti-aliasing filtering, which from\
+      \ my estimation is fine for 25e6Hz\n# if the input signal fs goes down to 2\
+      \ or 4 MHz, then anti-aliasing filter should be implemented\ndef resample_code(chips,\
+      \ sampling_freq):\n    \"\"\"Resample one 1 ms code period to sampling_freq\
+      \ by holding each chip.\"\"\"\n    samples_per_code = int(round(sampling_freq\
+      \ * CODE_PERIOD_S))\n    chip_index = (np.arange(samples_per_code) * CA_LEN)\
+      \ // samples_per_code\n    return chips[chip_index]\n\ndef acquire(signal, prn,\
+      \ self):\n\n    \"\"\"Search one PRN in one 1 ms block of samples.\n\n    Must\
+      \ return a dict with:\n        \"doppler_hz\":    estimated Doppler\n      \
+      \  \"delay_samples\": estimated delay (same convention as make_test_signal)\n\
+      \        \"peak\":          peak value\n        \"noise\":         your noise\
+      \ estimate (mean outside the peak window)\n        \"ratio\":         peak /\
+      \ noise\n    \"\"\"\n    # Initial values - impossible to obtain through acqusition\
+      \ search space, treated as flags.\n    result = {\"doppler_hz\": F_NOT_FOUND,\
+      \ \"delay_samples\": F_NOT_FOUND, \"peak\": 0, \"noise\": 0, \"ratio\": F_NOT_FOUND}\n\
+      \n    t_step = np.arange(len(signal)) / self.sampling_freq\n\n    code = ca_code(prn)\n\
+      \    code = resample_code(code, self.sampling_freq)\n    code_fft_conj = np.conjugate(np.fft.fft(code))\n\
+      \n    half_win = self.acq_avg_win // 2\n\n    for tested_doppler in np.arange(-self.doppler_max,\
+      \ self.doppler_max + self.doppler_step, self.doppler_step):\n\n        shifted_signal\
+      \ = signal * np.exp(-1j * 2 * math.pi * tested_doppler * t_step)\n\n       \
+      \ corr_vals = abs(np.fft.ifft(np.fft.fft(shifted_signal) * code_fft_conj))\n\
+      \        \n        local_max_corr_val = max(corr_vals)\n        max_idx = np.argmax(corr_vals)\n\
+      \        indices = np.arange(len(corr_vals))\n\n        mask = (indices >= 1)\
+      \ & ((indices < max_idx - half_win) | (indices >= max_idx + half_win))\n   \
+      \     local_avg_corr_val = np.mean(corr_vals[mask])\n\n        if (local_max_corr_val\
+      \ > result[\"peak\"]) and (local_max_corr_val > self.acq_alfa * local_avg_corr_val)\
+      \ :\n                result[\"peak\"] = local_max_corr_val\n               \
+      \ result[\"noise\"] = local_avg_corr_val\n                result[\"ratio\"]\
+      \ = local_max_corr_val / local_avg_corr_val\n                result[\"doppler_hz\"\
+      ] = tested_doppler\n                result[\"delay_samples\"] = max_idx\n\n\
+      \    return result\n\n\nclass blk(gr.sync_block):\n\n    def __init__(self,\
+      \ sampling_freq = SAMPLING_FREQ, doppler_step = DOPPLER_STEP, \n           \
+      \     doppler_max = DOPPLER_MAX, skip_ms = SKIP_MS, \n                acq_alfa\
+      \ = ACQ_ALFA, acq_avg_win = ACQ_AVG_WIN, count_max = COUNT_MAX): \n        \"\
+      \"\"arguments to this function show up as parameters in GRC\"\"\"\n        gr.sync_block.__init__(\n\
+      \            self,\n            name='GPS Acquisitor - Step 1',\n          \
+      \  in_sig=[(np.complex64, int(sampling_freq * 1e-3))],\n            out_sig=[(np.float32,\
+      \ NUM_OF_PRN)] * 3\n        )\n\n        self.sampling_freq = sampling_freq\n\
+      \        self.doppler_step  = doppler_step\n        self.doppler_max   = doppler_max\n\
+      \        self.acq_alfa      = acq_alfa\n        self.acq_avg_win   = acq_avg_win\n\
+      \n        self.doppler_vector = np.zeros(NUM_OF_PRN)\n        self.delay_vector\
+      \ = np.zeros(NUM_OF_PRN)\n        self.ratio_vector = np.zeros(NUM_OF_PRN)\n\
+      \n        self.counter = 0\n        self.count_max = count_max\n        self.trigger\
+      \ = 0\n\n\n    def work(self, input_items, output_items):\n\n        n_vectors\
+      \ = len(input_items[0])\n        signal = input_items[0][-1]\n        found_prns\
+      \ = []\n\n        if self.trigger == 0:\n\n            for prn in range(NUM_OF_PRN):\n\
+      \                if prn != 0:\n                    result = acquire(signal,\
+      \ prn, self)\n                    self.doppler_vector[prn] = result[\"doppler_hz\"\
+      ]\n                    self.delay_vector[prn] = result[\"delay_samples\"]\n\
+      \                    self.ratio_vector[prn] = max(result[\"ratio\"], 0)\n  \
+      \              else:\n                    self.doppler_vector[prn] = F_NOT_FOUND\n\
+      \                    self.delay_vector[prn]   = F_NOT_FOUND\n              \
+      \      self.ratio_vector[prn]   = F_NOT_FOUND\n\n            self.trigger =\
+      \ 1\n\n        # fill every output row, so no stale data goes downstream\n \
+      \       output_items[0][:n_vectors, :] = self.doppler_vector\n        output_items[1][:n_vectors,\
+      \ :] = self.delay_vector\n        output_items[2][:n_vectors, :] = self.ratio_vector\
+      \ \n\n\n        return n_vectors\n"
+    acq_alfa: '10'
+    acq_avg_win: '10'
+    affinity: ''
+    alias: ''
+    comment: ''
+    count_max: '200'
+    doppler_max: '5000.0'
+    doppler_step: '50.0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    sampling_freq: '25000000.0'
+    skip_ms: '0'
+  states:
+    _io_cache: ('GPS Acquisitor - Step 1', 'blk', [('sampling_freq', '25000000.0'),
+      ('doppler_step', '500.0'), ('doppler_max', '5000.0'), ('skip_ms', '0'), ('acq_alfa',
+      '10'), ('acq_avg_win', '10'), ('count_max', '100')], [('0', 'complex', 25000)],
+      [('0', 'float', 33), ('1', 'float', 33), ('2', 'float', 33)], 'arguments to
+      this function show up as parameters in GRC', ['acq_alfa', 'acq_avg_win', 'count_max',
+      'doppler_max', 'doppler_step', 'sampling_freq'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 276.0]
     rotation: 0
     state: enabled
 - name: qtgui_number_sink_0
@@ -447,7 +712,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1200, 100.0]
+    coordinate: [1400, 100.0]
     rotation: 0
     state: enabled
 - name: qtgui_number_sink_1
@@ -510,7 +775,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1200, 356.0]
+    coordinate: [1400, 356.0]
     rotation: 0
     state: enabled
 - name: qtgui_number_sink_2
@@ -573,7 +838,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1200, 612.0]
+    coordinate: [1400, 612.0]
     rotation: 0
     state: enabled
 - name: qtgui_number_sink_3
@@ -636,7 +901,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1200, 868.0]
+    coordinate: [1400, 868.0]
     rotation: 0
     state: enabled
 
@@ -646,6 +911,7 @@ connections:
 - [blocks_file_source_0, '0', blocks_interleaved_short_to_complex_1, '0']
 - [blocks_interleaved_short_to_complex_1, '0', blocks_add_xx_0, '0']
 - [blocks_stream_to_vector_0, '0', epy_block_1, '0']
+- [blocks_stream_to_vector_0, '0', epy_block_2, '0']
 - [blocks_vector_to_streams_0, '0', blocks_null_sink_0, '0']
 - [blocks_vector_to_streams_0, '1', qtgui_number_sink_0, '0']
 - [blocks_vector_to_streams_0, '10', qtgui_number_sink_1, '1']
@@ -682,6 +948,13 @@ connections:
 - [epy_block_1, '0', epy_block_0, '0']
 - [epy_block_1, '1', epy_block_0, '1']
 - [epy_block_1, '2', blocks_vector_to_streams_0, '0']
+- [epy_block_1, '2', epy_block_0, '2']
+- [epy_block_2, '0', epy_block_0_0, '0']
+- [epy_block_2, '0', epy_block_1, '1']
+- [epy_block_2, '1', epy_block_0_0, '1']
+- [epy_block_2, '1', epy_block_1, '2']
+- [epy_block_2, '2', epy_block_0_0, '2']
+- [epy_block_2, '2', epy_block_1, '3']
 
 metadata:
   file_format: 1

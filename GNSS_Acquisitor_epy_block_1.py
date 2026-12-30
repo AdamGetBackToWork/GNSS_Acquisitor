@@ -17,57 +17,57 @@ G2_TAPS = {
     31: (3, 8), 32: (4, 9),
 }
 
-# Initial parameter values - to be overwritten by grc simulation parameters
 SAMPLING_FREQ = 25e6
-DOPPLER_STEP  = 500.0
-DOPPLER_MAX   = 5000.0
 SKIP_MS       = 0
-ACQ_ALFA      = 10
+ACQ_ALFA      = 5
 ACQ_AVG_WIN   = 10
-NUM_OF_PRN    = 33      # 33 to match PRN indexing, first PRN (0) is therefore not used
+DOPPLER_HALF  = 200.0   # Hz searched each side of the Step 1 Doppler
+DOPPLER_STEP  = 100.0   # Hz
+DELAY_HALF    = 30      # samples searched each side of the last delay
+MAX_MISSES    = 3       # consecutive misses before searching all delays
+NUM_OF_PRN    = 33
 F_NOT_FOUND   = -100000
 
-# --------------------------------------------------------------------------
-# Acquisition DSP
-# --------------------------------------------------------------------------
 
-# # Generate CA Codes of GPS
 def ca_code(prn):
     """Generate the 1023-chip GPS C/A code for a PRN (1..32) as +/-1 floats."""
     first_tap, second_tap = G2_TAPS[prn]
-    g1_register = [1] * 10
-    g2_register = [1] * 10
-    code_bits = np.empty(CA_LEN, dtype=np.int8)
+    g1 = [1] * 10
+    g2 = [1] * 10
+    bits = np.empty(CA_LEN, dtype=np.int8)
+    for i in range(CA_LEN):
+        bits[i] = g1[9] ^ g2[first_tap - 1] ^ g2[second_tap - 1]
+        fb1 = g1[2] ^ g1[9]
+        fb2 = g2[1] ^ g2[2] ^ g2[5] ^ g2[7] ^ g2[8] ^ g2[9]
+        g1 = [fb1] + g1[:-1]
+        g2 = [fb2] + g2[:-1]
+    return (1 - 2 * bits).astype(np.float32)
 
-    for chip_number in range(CA_LEN):
-        code_bits[chip_number] = (g1_register[9] ^ g2_register[first_tap - 1] ^ g2_register[second_tap - 1])
 
-        g1_feedback = g1_register[2] ^ g1_register[9]
-        g2_feedback = (g2_register[1] ^ g2_register[2] ^ g2_register[5] ^ g2_register[7] ^ g2_register[8] ^ g2_register[9])
-
-        g1_register = [g1_feedback] + g1_register[:-1]
-        g2_register = [g2_feedback] + g2_register[:-1]
-
-    return (1 - 2 * code_bits).astype(np.float32)   # bit 0 -> +1, bit 1 -> -1
-
-# # Resample the CA code to the specific f_s
-# note - this version doesnt perform any anti-aliasing filtering, which from my estimation is fine for 25e6Hz
-# if the input signal fs goes down to 2 or 4 MHz, then anti-aliasing filter should be implemented
 def resample_code(chips, sampling_freq):
     """Resample one 1 ms code period to sampling_freq by holding each chip."""
-    samples_per_code = int(round(sampling_freq * CODE_PERIOD_S))
-    chip_index = (np.arange(samples_per_code) * CA_LEN) // samples_per_code
-    return chips[chip_index]
+    n = int(round(sampling_freq * CODE_PERIOD_S))
+    return chips[(np.arange(n) * CA_LEN) // n]
 
-def acquire(signal, prn, self):
 
-    """Search one PRN in one 1 ms block of samples.
+# --------------------------------------------------------------------------
+# Assisted Acquisition DSP
+# --------------------------------------------------------------------------
 
-    Must return a dict with:
+def circular_distance(n_samples, centre):
+    """Distance of every delay from 'centre', wrapping around the code period."""
+    indices = np.arange(n_samples)
+    return np.abs((indices - centre + n_samples // 2) % n_samples - n_samples // 2)
+
+
+def assisted_acquire(signal, prn, doppler, delay, search_all, self):
+    """Search one PRN around a known Doppler and code delay in one 1 ms block.
+
+    Returns a dict with:
         "doppler_hz":    estimated Doppler
-        "delay_samples": estimated delay (same convention as make_test_signal)
+        "delay_samples": estimated delay
         "peak":          peak value
-        "noise":         your noise estimate (mean outside the peak window)
+        "noise":         noise estimate (mean outside the peak window)
         "ratio":         peak / noise
     """
     # Initial values - impossible to obtain through acqusition search space, treated as flags.
@@ -75,83 +75,114 @@ def acquire(signal, prn, self):
 
     t_step = np.arange(len(signal)) / self.sampling_freq
 
-    code = ca_code(prn)
-    code = resample_code(code, self.sampling_freq)
-    code_fft_conj = np.conjugate(np.fft.fft(code))
+    code_fft_conj = self.code_fft_conj[prn]
 
-    half_win = self.acq_avg_win // 2
+    # Delays to look at: a window around the last one, or all of them if the PRN was lost
+    if search_all:
+        search_idx = np.arange(len(signal))
+    else:
+        search_idx = np.where(circular_distance(len(signal), int(delay)) <= self.delay_half)[0]
 
-    for tested_doppler in np.arange(-self.doppler_max, self.doppler_max + self.doppler_step, self.doppler_step):
+    # the correlation peak is about one chip wide to each side, keep it out of the noise
+    guard = int(math.ceil(self.sampling_freq / CA_RATE))
+
+    for tested_doppler in np.arange(doppler - self.doppler_half, doppler + self.doppler_half + self.doppler_step, self.doppler_step):
 
         shifted_signal = signal * np.exp(-1j * 2 * math.pi * tested_doppler * t_step)
 
         corr_vals = abs(np.fft.ifft(np.fft.fft(shifted_signal) * code_fft_conj))
-        
-        local_max_corr_val = max(corr_vals)
-        max_idx = np.argmax(corr_vals)
-        indices = np.arange(len(corr_vals))
 
-        mask = (indices >= 1) & ((indices < max_idx - half_win) | (indices >= max_idx + half_win))
+        max_idx = search_idx[np.argmax(corr_vals[search_idx])]
+        local_max_corr_val = corr_vals[max_idx]
+
+        mask = circular_distance(len(corr_vals), max_idx) > guard
         local_avg_corr_val = np.mean(corr_vals[mask])
 
-        if (local_max_corr_val > result["peak"]) and (local_max_corr_val > self.acq_alfa * local_avg_corr_val) :
-                result["peak"] = local_max_corr_val
-                result["noise"] = local_avg_corr_val
-                result["ratio"] = local_max_corr_val / local_avg_corr_val
-                result["doppler_hz"] = tested_doppler
-                result["delay_samples"] = max_idx
+        if (local_max_corr_val > result["peak"]) and (local_max_corr_val > self.acq_alfa * local_avg_corr_val):
+            result["peak"] = local_max_corr_val
+            result["noise"] = local_avg_corr_val
+            result["ratio"] = local_max_corr_val / local_avg_corr_val
+            result["doppler_hz"] = tested_doppler
+            result["delay_samples"] = max_idx
 
     return result
 
 
 class blk(gr.sync_block):
 
-    def __init__(self, sampling_freq = SAMPLING_FREQ, doppler_step = DOPPLER_STEP, 
-                doppler_max = DOPPLER_MAX, skip_ms = SKIP_MS, 
-                acq_alfa = ACQ_ALFA, acq_avg_win = ACQ_AVG_WIN): 
+    def __init__(self, sampling_freq = SAMPLING_FREQ, skip_ms = SKIP_MS,
+                acq_alfa = ACQ_ALFA, acq_avg_win = ACQ_AVG_WIN,
+                doppler_half = DOPPLER_HALF, doppler_step = DOPPLER_STEP,
+                delay_half = DELAY_HALF, max_misses = MAX_MISSES):
         """arguments to this function show up as parameters in GRC"""
         gr.sync_block.__init__(
             self,
-            name='GPS Acquisitor',
-            in_sig=[(np.complex64, int(sampling_freq * 1e-3))],
+            name='GPS Acquisitor - Step 2',
+            in_sig=[(np.complex64, int(sampling_freq * 1e-3)), (np.float32, NUM_OF_PRN), (np.float32, NUM_OF_PRN), (np.float32, NUM_OF_PRN)],
             out_sig=[(np.float32, NUM_OF_PRN)] * 3
         )
 
         self.sampling_freq = sampling_freq
-        self.doppler_step  = doppler_step
-        self.doppler_max   = doppler_max
         self.acq_alfa      = acq_alfa
         self.acq_avg_win   = acq_avg_win
+        self.doppler_half  = doppler_half
+        self.doppler_step  = doppler_step
+        self.delay_half    = delay_half
+        self.max_misses    = max_misses
+
+        # CA codes never change, so generate them (and their FFT) only once
+        self.code_fft_conj = {}
+        for prn in range(1, NUM_OF_PRN):
+            code = resample_code(ca_code(prn), self.sampling_freq)
+            self.code_fft_conj[prn] = np.conjugate(np.fft.fft(code))
+
+        # state kept between work() calls, this is what makes it track
+        self.track_delay = np.full(NUM_OF_PRN, F_NOT_FOUND, dtype=float)
+        self.miss_count  = np.zeros(NUM_OF_PRN, dtype=int)
 
 
     def work(self, input_items, output_items):
 
         n_vectors = len(input_items[0])
         signal = input_items[0][-1]
-        # signal = input_items[0][0]
-        doppler_vector = np.zeros(NUM_OF_PRN)
-        delay_vector = np.zeros(NUM_OF_PRN)
-        ratio_vector = np.zeros(NUM_OF_PRN)
+        coarse_doppler = input_items[1][-1]
+        coarse_delay   = input_items[2][-1]
 
-        for prn in range(NUM_OF_PRN):
-            if prn != 0:
-                result = acquire(signal, prn, self)
-                doppler_vector[prn] = result["doppler_hz"]
-                delay_vector[prn] = result["delay_samples"]
-                ratio_vector[prn] = max(result["ratio"], 0)
-                # print("PRN: ", prn, " - Stats: ", doppler_vector[prn], delay_vector[prn], ratio_vector[prn])
-            else:
-                doppler_vector[prn] = F_NOT_FOUND
-                delay_vector[prn]   = F_NOT_FOUND
-                ratio_vector[prn]   = F_NOT_FOUND
+        doppler_vector = np.full(NUM_OF_PRN, F_NOT_FOUND, dtype=float)
+        delay_vector   = np.full(NUM_OF_PRN, F_NOT_FOUND, dtype=float)
+        ratio_vector   = np.zeros(NUM_OF_PRN)
 
-        # output_items[0][0, :] = doppler_vector
-        # output_items[1][0, :] = delay_vector
-        # output_items[2][0, :] = ratio_vector
+        for prn in range(1, NUM_OF_PRN):
+            if coarse_doppler[prn] == F_NOT_FOUND:
+                continue
+
+            if self.track_delay[prn] == F_NOT_FOUND:    # first time: take Step 1 delay
+                self.track_delay[prn] = coarse_delay[prn]
+
+            search_all = self.miss_count[prn] >= self.max_misses
+
+            # Doppler window stays centred on Step 1, so it cannot wander off
+            result = assisted_acquire(signal, prn, coarse_doppler[prn], self.track_delay[prn], search_all, self)
+
+            # a data bit flip can wipe out one block, so try the previous one
+            if result["ratio"] == F_NOT_FOUND and n_vectors > 1:
+                result = assisted_acquire(input_items[0][-2], prn, coarse_doppler[prn], self.track_delay[prn], search_all, self)
+
+            doppler_vector[prn] = coarse_doppler[prn]
+            if result["ratio"] != F_NOT_FOUND:
+                self.track_delay[prn] = result["delay_samples"]
+                self.miss_count[prn]  = 0
+                doppler_vector[prn]   = result["doppler_hz"]
+            else:                                       # keep the last good delay
+                self.miss_count[prn] += 1
+
+            delay_vector[prn] = self.track_delay[prn]
+            ratio_vector[prn] = max(result["ratio"], 0)
+            # print("From STEP 2 - PRN: ", prn, " - Stats: ", doppler_vector[prn], delay_vector[prn], ratio_vector[prn])
+
         # fill every output row, so no stale data goes downstream
         output_items[0][:n_vectors, :] = doppler_vector
         output_items[1][:n_vectors, :] = delay_vector
         output_items[2][:n_vectors, :] = ratio_vector
 
-        # return 1
         return n_vectors
