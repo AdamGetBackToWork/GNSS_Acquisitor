@@ -42,7 +42,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [352, 32.0]
+    coordinate: [392, 32.0]
     rotation: 0
     state: enabled
 - name: dopp_step
@@ -54,7 +54,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [288, 32.0]
+    coordinate: [328, 32.0]
     rotation: 0
     state: enabled
 - name: jam_db
@@ -62,7 +62,7 @@ blocks:
   parameters:
     comment: ''
     gui_hint: ''
-    label: 'JSR '
+    label: Jamming to Signal Ratio (JSR) [dB]
     min_len: '200'
     orient: QtCore.Qt.Horizontal
     rangeType: float
@@ -87,7 +87,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [224, 32.0]
+    coordinate: [264, 32.0]
     rotation: 0
     state: enabled
 - name: sigma
@@ -99,7 +99,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [416, 32.0]
+    coordinate: [456, 32.0]
     rotation: 0
     state: enabled
 - name: analog_sig_source_x_0
@@ -122,7 +122,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [40, 332.0]
+    coordinate: [40, 516.0]
     rotation: 0
     state: enabled
 - name: blocks_add_xx_0
@@ -140,7 +140,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [328, 228.0]
+    coordinate: [328, 412.0]
     rotation: 0
     state: enabled
 - name: blocks_file_source_0
@@ -162,7 +162,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [24, 208.0]
+    coordinate: [24, 392.0]
     rotation: 0
     state: enabled
 - name: blocks_interleaved_short_to_complex_1
@@ -180,7 +180,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [192, 224.0]
+    coordinate: [192, 408.0]
     rotation: 0
     state: enabled
 - name: blocks_null_sink_0
@@ -215,7 +215,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [416, 244.0]
+    coordinate: [416, 428.0]
     rotation: 0
     state: enabled
 - name: blocks_vector_to_streams_0
@@ -266,7 +266,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1032, 260.0]
+    coordinate: [1048, 412.0]
     rotation: 0
     state: enabled
 - name: epy_block_0_0
@@ -301,19 +301,19 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [856, 124.0]
+    coordinate: [856, 292.0]
     rotation: 0
     state: enabled
 - name: epy_block_1
   id: epy_block
   parameters:
-    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\n\n# \
-      \ Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN / CA_RATE\n\
-      \n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS = {\n   \
-      \ 1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n    7:\
-      \ (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n    13:\
-      \ (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n   \
-      \ 19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\nimport\
+      \ time\n\n#  Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN\
+      \ / CA_RATE\n\n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS\
+      \ = {\n    1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n\
+      \    7: (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n\
+      \    13: (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n\
+      \    19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
       \    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10), 29: (1, 6), 30: (2, 7),\n\
       \    31: (3, 8), 32: (4, 9),\n}\n\nSAMPLING_FREQ = 25e6\nSKIP_MS       = 0\n\
       ACQ_ALFA      = 5\nACQ_AVG_WIN   = 10\nDOPPLER_HALF  = 200.0   # Hz searched\
@@ -369,7 +369,8 @@ blocks:
       \n        gr.sync_block.__init__(\n            self,\n            name='GPS\
       \ Acquisitor - Step 2',\n            in_sig=[(np.complex64, int(sampling_freq\
       \ * 1e-3)), (np.float32, NUM_OF_PRN), (np.float32, NUM_OF_PRN), (np.float32,\
-      \ NUM_OF_PRN)],\n            out_sig=[(np.float32, NUM_OF_PRN)] * 3\n      \
+      \ NUM_OF_PRN)],\n            # out_sig=[(np.float32, NUM_OF_PRN)] * 3\n    \
+      \        out_sig=[(np.float32, NUM_OF_PRN)] * 3 + [np.float32] * 2 \n      \
       \  )\n\n        self.sampling_freq = sampling_freq\n        self.acq_alfa  \
       \    = acq_alfa\n        self.acq_avg_win   = acq_avg_win\n        self.doppler_half\
       \  = doppler_half\n        self.doppler_step  = doppler_step\n        self.delay_half\
@@ -379,9 +380,10 @@ blocks:
       \ self.sampling_freq)\n            self.code_fft_conj[prn] = np.conjugate(np.fft.fft(code))\n\
       \n        # state kept between work() calls, this is what makes it track\n \
       \       self.track_delay = np.full(NUM_OF_PRN, F_NOT_FOUND, dtype=float)\n \
-      \       self.miss_count  = np.zeros(NUM_OF_PRN, dtype=int)\n\n\n    def work(self,\
-      \ input_items, output_items):\n\n        n_vectors = len(input_items[0])\n \
-      \       signal = input_items[0][-1]\n        coarse_doppler = input_items[1][-1]\n\
+      \       self.miss_count  = np.zeros(NUM_OF_PRN, dtype=int)\n\n        self.last_report\
+      \ = time.perf_counter()\n\n\n    def work(self, input_items, output_items):\n\
+      \n        start = time.perf_counter()\n\n        n_vectors = len(input_items[0])\n\
+      \        signal = input_items[0][-1]\n        coarse_doppler = input_items[1][-1]\n\
       \        coarse_delay   = input_items[2][-1]\n\n        doppler_vector = np.full(NUM_OF_PRN,\
       \ F_NOT_FOUND, dtype=float)\n        delay_vector   = np.full(NUM_OF_PRN, F_NOT_FOUND,\
       \ dtype=float)\n        ratio_vector   = np.zeros(NUM_OF_PRN)\n\n        for\
@@ -406,7 +408,13 @@ blocks:
       \ ratio_vector[prn])\n\n        # fill every output row, so no stale data goes\
       \ downstream\n        output_items[0][:n_vectors, :] = doppler_vector\n    \
       \    output_items[1][:n_vectors, :] = delay_vector\n        output_items[2][:n_vectors,\
-      \ :] = ratio_vector\n\n        return n_vectors"
+      \ :] = ratio_vector\n\n        elapsed_ms = (time.perf_counter() - start) *\
+      \ 1e3\n        signal_ms  = n_vectors * len(signal) / self.sampling_freq * 1e3\n\
+      \        load       = elapsed_ms / signal_ms\n        output_items[3][:n_vectors]\
+      \ = elapsed_ms\n        output_items[4][:n_vectors] = load\n\n        if time.perf_counter()\
+      \ - self.last_report > 1.0:    # print once per second\n            print(f\"\
+      STEP 2 | {elapsed_ms:.1f} ms for {signal_ms:.0f} ms of signal | load {load:.2f}\"\
+      )\n            self.last_report = time.perf_counter()\n\n        return n_vectors"
     acq_alfa: '5'
     acq_avg_win: '10'
     affinity: ''
@@ -425,13 +433,14 @@ blocks:
       ('skip_ms', '0'), ('acq_alfa', '5'), ('acq_avg_win', '10'), ('doppler_half',
       '200.0'), ('doppler_step', '100.0'), ('delay_half', '30'), ('max_misses', '3')],
       [('0', 'complex', 25000), ('1', 'float', 33), ('2', 'float', 33), ('3', 'float',
-      33)], [('0', 'float', 33), ('1', 'float', 33), ('2', 'float', 33)], 'arguments
-      to this function show up as parameters in GRC', ['acq_alfa', 'acq_avg_win',
-      'delay_half', 'doppler_half', 'doppler_step', 'max_misses', 'sampling_freq'])
+      33)], [('0', 'float', 33), ('1', 'float', 33), ('2', 'float', 33), ('3', 'float',
+      1), ('4', 'float', 1)], 'arguments to this function show up as parameters in
+      GRC', ['acq_alfa', 'acq_avg_win', 'delay_half', 'doppler_half', 'doppler_step',
+      'max_misses', 'sampling_freq'])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [856, 244.0]
+    coordinate: [856, 412.0]
     rotation: 0
     state: enabled
 - name: epy_block_1_0
@@ -539,19 +548,19 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [512, 28.0]
+    coordinate: [536, 28.0]
     rotation: 0
     state: disabled
 - name: epy_block_2
   id: epy_block
   parameters:
-    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\n\n# \
-      \ Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN / CA_RATE\n\
-      \n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS = {\n   \
-      \ 1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n    7:\
-      \ (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n    13:\
-      \ (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n   \
-      \ 19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport math\nimport\
+      \ time\n\n#  Constants\nCA_RATE = 1.023e6\nCA_LEN = 1023\nCODE_PERIOD_S = CA_LEN\
+      \ / CA_RATE\n\n# G2 phase selector taps (1-based stages) for PRN 1..32\nG2_TAPS\
+      \ = {\n    1: (2, 6), 2: (3, 7), 3: (4, 8), 4: (5, 9), 5: (1, 9), 6: (2, 10),\n\
+      \    7: (1, 8), 8: (2, 9), 9: (3, 10), 10: (2, 3), 11: (3, 4), 12: (5, 6),\n\
+      \    13: (6, 7), 14: (7, 8), 15: (8, 9), 16: (9, 10), 17: (1, 4), 18: (2, 5),\n\
+      \    19: (3, 6), 20: (4, 7), 21: (5, 8), 22: (6, 9), 23: (1, 3), 24: (4, 6),\n\
       \    25: (5, 7), 26: (6, 8), 27: (7, 9), 28: (8, 10), 29: (1, 6), 30: (2, 7),\n\
       \    31: (3, 8), 32: (4, 9),\n}\n\n# Initial parameter values - to be overwritten\
       \ by grc simulation parameters\nSAMPLING_FREQ = 25e6\nDOPPLER_STEP  = 500.0\n\
@@ -606,27 +615,32 @@ blocks:
       \ = ACQ_ALFA, acq_avg_win = ACQ_AVG_WIN, count_max = COUNT_MAX): \n        \"\
       \"\"arguments to this function show up as parameters in GRC\"\"\"\n        gr.sync_block.__init__(\n\
       \            self,\n            name='GPS Acquisitor - Step 1',\n          \
-      \  in_sig=[(np.complex64, int(sampling_freq * 1e-3))],\n            out_sig=[(np.float32,\
-      \ NUM_OF_PRN)] * 3\n        )\n\n        self.sampling_freq = sampling_freq\n\
+      \  in_sig=[(np.complex64, int(sampling_freq * 1e-3))],\n            # out_sig=[(np.float32,\
+      \ NUM_OF_PRN)] * 3\n            out_sig=[(np.float32, NUM_OF_PRN)] * 3 + [np.float32]\
+      \       # + time_ms\n        )\n\n        self.sampling_freq = sampling_freq\n\
       \        self.doppler_step  = doppler_step\n        self.doppler_max   = doppler_max\n\
       \        self.acq_alfa      = acq_alfa\n        self.acq_avg_win   = acq_avg_win\n\
       \n        self.doppler_vector = np.zeros(NUM_OF_PRN)\n        self.delay_vector\
       \ = np.zeros(NUM_OF_PRN)\n        self.ratio_vector = np.zeros(NUM_OF_PRN)\n\
       \n        self.counter = 0\n        self.count_max = count_max\n        self.trigger\
-      \ = 0\n\n\n    def work(self, input_items, output_items):\n\n        n_vectors\
-      \ = len(input_items[0])\n        signal = input_items[0][-1]\n        found_prns\
-      \ = []\n\n        if self.trigger == 0:\n\n            for prn in range(NUM_OF_PRN):\n\
+      \ = 0\n\n        self.acq_time_ms = 0.0\n\n\n    def work(self, input_items,\
+      \ output_items):\n\n        n_vectors = len(input_items[0])\n        signal\
+      \ = input_items[0][-1]\n        found_prns = []\n\n        if self.trigger ==\
+      \ 0:\n\n            start = time.perf_counter()\n\n            for prn in range(NUM_OF_PRN):\n\
       \                if prn != 0:\n                    result = acquire(signal,\
       \ prn, self)\n                    self.doppler_vector[prn] = result[\"doppler_hz\"\
       ]\n                    self.delay_vector[prn] = result[\"delay_samples\"]\n\
       \                    self.ratio_vector[prn] = max(result[\"ratio\"], 0)\n  \
       \              else:\n                    self.doppler_vector[prn] = F_NOT_FOUND\n\
       \                    self.delay_vector[prn]   = F_NOT_FOUND\n              \
-      \      self.ratio_vector[prn]   = F_NOT_FOUND\n\n            self.trigger =\
-      \ 1\n\n        # fill every output row, so no stale data goes downstream\n \
-      \       output_items[0][:n_vectors, :] = self.doppler_vector\n        output_items[1][:n_vectors,\
+      \      self.ratio_vector[prn]   = F_NOT_FOUND\n\n            self.acq_time_ms\
+      \ = (time.perf_counter() - start) * 1e3\n            print(f\"STEP 1 | coarse\
+      \ acquisition took {self.acq_time_ms / 1e3:.1f} s\")\n\n            self.trigger\
+      \ = 1\n\n        # fill every output row, so no stale data goes downstream\n\
+      \        output_items[0][:n_vectors, :] = self.doppler_vector\n        output_items[1][:n_vectors,\
       \ :] = self.delay_vector\n        output_items[2][:n_vectors, :] = self.ratio_vector\
-      \ \n\n\n        return n_vectors\n"
+      \ \n        output_items[3][:n_vectors] = self.acq_time_ms\n\n        return\
+      \ n_vectors\n"
     acq_alfa: '10'
     acq_avg_win: '10'
     affinity: ''
@@ -643,13 +657,13 @@ blocks:
     _io_cache: ('GPS Acquisitor - Step 1', 'blk', [('sampling_freq', '25000000.0'),
       ('doppler_step', '500.0'), ('doppler_max', '5000.0'), ('skip_ms', '0'), ('acq_alfa',
       '10'), ('acq_avg_win', '10'), ('count_max', '100')], [('0', 'complex', 25000)],
-      [('0', 'float', 33), ('1', 'float', 33), ('2', 'float', 33)], 'arguments to
-      this function show up as parameters in GRC', ['acq_alfa', 'acq_avg_win', 'count_max',
-      'doppler_max', 'doppler_step', 'sampling_freq'])
+      [('0', 'float', 33), ('1', 'float', 33), ('2', 'float', 33), ('3', 'float',
+      1)], 'arguments to this function show up as parameters in GRC', ['acq_alfa',
+      'acq_avg_win', 'count_max', 'doppler_max', 'doppler_step', 'sampling_freq'])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [600, 276.0]
+    coordinate: [600, 460.0]
     rotation: 0
     state: enabled
 - name: qtgui_number_sink_0
@@ -904,6 +918,69 @@ blocks:
     coordinate: [1400, 868.0]
     rotation: 0
     state: enabled
+- name: qtgui_number_sink_4
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("black", "black")
+    color10: ("black", "black")
+    color2: ("black", "black")
+    color3: ("black", "black")
+    color4: ("black", "black")
+    color5: ("black", "black")
+    color6: ("black", "black")
+    color7: ("black", "black")
+    color8: ("black", "black")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_NONE
+    gui_hint: ''
+    label1: 'Step 1 - time:'
+    label10: ''
+    label2: 'Step 2 - time:'
+    label3: 'Step 2 - load:'
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    max: '1'
+    min: '-1'
+    name: Processing Time and Load Monitoring
+    nconnections: '3'
+    type: float
+    unit1: ms
+    unit10: ''
+    unit2: ms
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1080, 556.0]
+    rotation: 0
+    state: enabled
 
 connections:
 - [analog_sig_source_x_0, '0', blocks_add_xx_0, '1']
@@ -949,12 +1026,15 @@ connections:
 - [epy_block_1, '1', epy_block_0, '1']
 - [epy_block_1, '2', blocks_vector_to_streams_0, '0']
 - [epy_block_1, '2', epy_block_0, '2']
+- [epy_block_1, '3', qtgui_number_sink_4, '1']
+- [epy_block_1, '4', qtgui_number_sink_4, '2']
 - [epy_block_2, '0', epy_block_0_0, '0']
 - [epy_block_2, '0', epy_block_1, '1']
 - [epy_block_2, '1', epy_block_0_0, '1']
 - [epy_block_2, '1', epy_block_1, '2']
 - [epy_block_2, '2', epy_block_0_0, '2']
 - [epy_block_2, '2', epy_block_1, '3']
+- [epy_block_2, '3', qtgui_number_sink_4, '0']
 
 metadata:
   file_format: 1

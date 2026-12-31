@@ -1,6 +1,7 @@
 import numpy as np
 from gnuradio import gr
 import math
+import time
 
 #  Constants
 CA_RATE = 1.023e6
@@ -119,7 +120,8 @@ class blk(gr.sync_block):
             self,
             name='GPS Acquisitor - Step 2',
             in_sig=[(np.complex64, int(sampling_freq * 1e-3)), (np.float32, NUM_OF_PRN), (np.float32, NUM_OF_PRN), (np.float32, NUM_OF_PRN)],
-            out_sig=[(np.float32, NUM_OF_PRN)] * 3
+            # out_sig=[(np.float32, NUM_OF_PRN)] * 3
+            out_sig=[(np.float32, NUM_OF_PRN)] * 3 + [np.float32] * 2 
         )
 
         self.sampling_freq = sampling_freq
@@ -140,8 +142,12 @@ class blk(gr.sync_block):
         self.track_delay = np.full(NUM_OF_PRN, F_NOT_FOUND, dtype=float)
         self.miss_count  = np.zeros(NUM_OF_PRN, dtype=int)
 
+        self.last_report = time.perf_counter()
+
 
     def work(self, input_items, output_items):
+
+        start = time.perf_counter()
 
         n_vectors = len(input_items[0])
         signal = input_items[0][-1]
@@ -184,5 +190,15 @@ class blk(gr.sync_block):
         output_items[0][:n_vectors, :] = doppler_vector
         output_items[1][:n_vectors, :] = delay_vector
         output_items[2][:n_vectors, :] = ratio_vector
+
+        elapsed_ms = (time.perf_counter() - start) * 1e3
+        signal_ms  = n_vectors * len(signal) / self.sampling_freq * 1e3
+        load       = elapsed_ms / signal_ms
+        output_items[3][:n_vectors] = elapsed_ms
+        output_items[4][:n_vectors] = load
+
+        if time.perf_counter() - self.last_report > 1.0:    # print once per second
+            print(f"STEP 2 | {elapsed_ms:.1f} ms for {signal_ms:.0f} ms of signal | load {load:.2f}")
+            self.last_report = time.perf_counter()
 
         return n_vectors

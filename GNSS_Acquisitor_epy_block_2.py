@@ -1,6 +1,7 @@
 import numpy as np
 from gnuradio import gr
 import math
+import time
 
 #  Constants
 CA_RATE = 1.023e6
@@ -115,7 +116,8 @@ class blk(gr.sync_block):
             self,
             name='GPS Acquisitor - Step 1',
             in_sig=[(np.complex64, int(sampling_freq * 1e-3))],
-            out_sig=[(np.float32, NUM_OF_PRN)] * 3
+            # out_sig=[(np.float32, NUM_OF_PRN)] * 3
+            out_sig=[(np.float32, NUM_OF_PRN)] * 3 + [np.float32]       # + time_ms
         )
 
         self.sampling_freq = sampling_freq
@@ -132,6 +134,8 @@ class blk(gr.sync_block):
         self.count_max = count_max
         self.trigger = 0
 
+        self.acq_time_ms = 0.0
+
 
     def work(self, input_items, output_items):
 
@@ -140,6 +144,8 @@ class blk(gr.sync_block):
         found_prns = []
 
         if self.trigger == 0:
+
+            start = time.perf_counter()
 
             for prn in range(NUM_OF_PRN):
                 if prn != 0:
@@ -152,12 +158,15 @@ class blk(gr.sync_block):
                     self.delay_vector[prn]   = F_NOT_FOUND
                     self.ratio_vector[prn]   = F_NOT_FOUND
 
+            self.acq_time_ms = (time.perf_counter() - start) * 1e3
+            print(f"STEP 1 | coarse acquisition took {self.acq_time_ms / 1e3:.1f} s")
+
             self.trigger = 1
 
         # fill every output row, so no stale data goes downstream
         output_items[0][:n_vectors, :] = self.doppler_vector
         output_items[1][:n_vectors, :] = self.delay_vector
         output_items[2][:n_vectors, :] = self.ratio_vector 
-
+        output_items[3][:n_vectors] = self.acq_time_ms
 
         return n_vectors
